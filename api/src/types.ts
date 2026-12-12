@@ -108,8 +108,8 @@ export type Vehicle = {
   mode: Mode
   lat: number
   lon: number
-  // Where it is heading, in degrees from north.
-  bearing: number
+  // Where it is heading, in degrees from north. Missing until it has been seen moving.
+  bearing: number | null
   // How far behind the timetable it is; negative when early.
   delaySeconds: number
   destination: string
@@ -117,8 +117,9 @@ export type Vehicle = {
 
 export type Vehicles = {
   now: Iso
-  // When the newest of these positions was reported; null without vehicles. SWU's reports
-  // stall for minutes at times: the vehicles then stay where they were last, and the map says since when.
+  // When the newest of these positions came in; null without vehicles. SWU has a new one for every
+  // vehicle once a minute. When its reports stall for longer the vehicles stay where they were
+  // last, and the map says since when.
   asOf: Iso | null
   vehicles: Vehicle[]
 }

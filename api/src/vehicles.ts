@@ -1,49 +1,103 @@
 import { cached } from './cache.js'
 import type { StopDirectory } from './stops.js'
-import { type Sighting, swuVehicles, swuVehicleTrip } from './swu.js'
+import { type Sighting, swuMapVehicles, swuVehicles, swuVehicleTrip } from './swu.js'
 import type { Vehicles, VehicleTrip } from './types.js'
 import type { GetJson } from './upstream.js'
 
-// SWU renews the positions every 15 seconds, by its own account, and is asked that often around
-// the clock, whether a map is open or not. A map is answered from memory at once, and what was
-// seen last is there to bridge the minutes in which SWU lists no vehicle at all (see KEEP_MS).
+// Where SWU's vehicles are is asked for every 15 seconds around the clock, whether a map is open
+// or not: a map is answered from memory at once. There are two places to ask (measured 2026-12-12):
+// - SWU's own live map gets a new position of every vehicle once a minute and never leaves out one
+//   that is on a trip. It is asked first. It is not part of SWU's open data and may change or go
+//   away without notice.
+// - SWU's public list hands out new positions only every five minutes since November 2026 and
+//   lists every vehicle as parked once its report is two minutes old: for three minutes of five
+//   it is empty. It stands in while the map's feed fails or has gone quiet, and what was seen
+//   last then bridges its empty minutes (see KEEP_MS).
 const ASK_EVERY_MS = 15_000
 // SWU's list takes 5 to 20 seconds at times. After an answer SWU is left alone for at least this long.
 const REST_MS = 5_000
 const SWU_TIMEOUT_MS = 30_000
-// A list whose newest report is older than this has stalled: SWU has had no news from its vehicles ...
+// The map's feed answers within a second. When it does not, the public list is asked without a long wait.
+const FEED_TIMEOUT_MS = 10_000
+// The map's feed has gone quiet when nothing in it has changed for this long: two of its minutes
+// and a half. The public list is then asked as well.
+const QUIET_MS = 150_000
+// A public list whose newest report is older than this has stalled: SWU has had no news from its vehicles ...
 const STALLED_MS = 60_000
-// ... and for this long a vehicle then stays where it was last reported. SWU itself lists a vehicle
-// as parked after two minutes without a report, and at times hands out new positions only every
-// five minutes (2026-11-19, 2026-11-20): for three minutes of the five its list is empty. This bridges that.
+// ... and for this long a vehicle then stays where it was last reported.
 const KEEP_MS = 7 * 60_000
 const HOUR_MS = 3_600_000
+// A vehicle has to have come this far for the way it came to say where it is heading ...
+const MOVED_METRES = 20
+// ... and further than this in a minute it was not driving: it is on another trip, somewhere else.
+const LEAP_METRES = 2_500
 
 type Deps = {
   getJson: GetJson
   stops: Pick<StopDirectory, 'lineOf'>
   log?: (problem: unknown) => void
-  // Gets a line an hour on what SWU's list did.
+  // Gets a line an hour on what SWU's positions did.
   note?: (line: string) => void
 }
 
-// One line an hour on SWU's list: how slow it was, how often it failed and how long its vehicles
-// went without a single new position. Read it in the journal when the map is in doubt: it tells
-// SWU's silences from faults of our own.
+type Spot = { lat: number; lon: number }
+const EARTH_METRES = 6_371_000
+const radians = (degrees: number) => (degrees * Math.PI) / 180
+// Flat is exact enough over the few hundred metres between two reports.
+const east = (from: Spot, to: Spot) => radians(to.lon - from.lon) * Math.cos(radians(from.lat)) * EARTH_METRES
+const north = (from: Spot, to: Spot) => radians(to.lat - from.lat) * EARTH_METRES
+const metresBetween = (from: Spot, to: Spot) => Math.hypot(east(from, to), north(from, to))
+// In degrees from north, clockwise.
+const headingFrom = (from: Spot, to: Spot) => Math.round((Math.atan2(east(from, to), north(from, to)) * 180) / Math.PI + 360) % 360
+
+// SWU's map feed, asked again and again. It names neither the time of a position nor a heading:
+// the time is when the feed last showed something new, and a vehicle is heading the way it came.
+const mapFeed = (getJson: GetJson, lineOf: (route: number) => string | undefined) => {
+  let picture: string | undefined
+  let changed = 0
+  // Where each vehicle was when its heading was last taken.
+  const came = new Map<number, Spot & { bearing: number | null }>()
+
+  return async (): Promise<{ sightings: Sighting[]; changed: number }> => {
+    const spotted = await swuMapVehicles(getJson, lineOf, FEED_TIMEOUT_MS)
+    const drawn = JSON.stringify(spotted)
+    if (drawn !== picture) {
+      picture = drawn
+      changed = Date.now()
+    }
+    const onTrip = new Set(spotted.map((one) => one.id))
+    for (const id of came.keys()) if (!onTrip.has(id)) came.delete(id)
+    const sightings = spotted.map((one) => {
+      const from = came.get(one.id)
+      const moved = from ? metresBetween(from, one) : 0
+      // Standing or creeping, it keeps the heading it had.
+      const bearing = !from ? null : moved < MOVED_METRES ? from.bearing : moved > LEAP_METRES ? null : headingFrom(from, one)
+      if (!from || moved >= MOVED_METRES) came.set(one.id, { lat: one.lat, lon: one.lon, bearing })
+      return { seen: changed, vehicle: { ...one, bearing } }
+    })
+    return { sightings, changed }
+  }
+}
+
+// One line an hour on SWU's positions: how slow SWU was, how often it did not answer at all, how
+// often the map's feed failed and how long the vehicles went without a single new position.
+// Read it in the journal when the map is in doubt: it tells SWU's silences from faults of our own.
 const feedJournal = (note: (line: string) => void) => {
-  const begin = (now: number) => ({ began: now, asked: 0, failed: 0, slowestMs: 0, most: 0, quietMs: 0 })
+  const begin = (now: number) => ({ began: now, asked: 0, failed: 0, feedFailed: 0, slowestMs: 0, most: 0, quietMs: 0 })
   let hour = begin(Date.now())
   // The newest report seen so far.
   let newest = Date.now()
   const seconds = (ms: number) => Math.round(ms / 1_000)
 
-  return (tookMs: number, list?: Sighting[]) => {
+  // `shown` is what the round left on the map, missing when SWU did not answer at all.
+  return (tookMs: number, shown: Sighting[] | undefined, feedFailed: boolean) => {
     const now = Date.now()
     hour.asked++
     hour.slowestMs = Math.max(hour.slowestMs, tookMs)
-    if (!list) hour.failed++
-    else hour.most = Math.max(hour.most, list.length)
-    const report = Math.max(0, ...(list ?? []).map((one) => one.seen))
+    if (!shown) hour.failed++
+    else hour.most = Math.max(hour.most, shown.length)
+    if (feedFailed) hour.feedFailed++
+    const report = Math.max(0, ...(shown ?? []).map((one) => one.seen))
     // The same report is a second older or younger from list to list, by the rounding of SWU's clock.
     if (report > newest + 2_000) {
       hour.quietMs = Math.max(hour.quietMs, report - newest)
@@ -51,7 +105,9 @@ const feedJournal = (note: (line: string) => void) => {
     }
     if (now - hour.began < HOUR_MS) return
     const quiet = seconds(Math.max(hour.quietMs, now - newest))
-    note(`SWU's vehicle list in the last hour: asked ${hour.asked} times, ${hour.failed} failed, slowest answer ${seconds(hour.slowestMs)} s, up to ${hour.most} vehicles, longest without a new position ${quiet} s`)
+    note(
+      `SWU's vehicles in the last hour: asked ${hour.asked} times, ${hour.failed} without an answer, ${hour.feedFailed} without the map's feed, slowest answer ${seconds(hour.slowestMs)} s, up to ${hour.most} vehicles, longest without a new position ${quiet} s`,
+    )
     hour = begin(now)
   }
 }
@@ -62,28 +118,52 @@ export const vehicleBoard = ({ getJson, stops, log = () => {}, note = () => {} }
   // When SWU last answered, and what went wrong since.
   let answered = 0
   let problem: unknown
+  // Whether the map's feed failed when it was last asked: its first failure is worth a line in the log.
+  let feedDown = false
   const journal = feedJournal(note)
+  const onMap = mapFeed(getJson, stops.lineOf)
 
+  // The map's feed lists every vehicle that is on a trip: what it says is all there is.
+  const show = (sightings: Sighting[]) => {
+    known.clear()
+    for (const one of sightings) known.set(one.vehicle.id, one)
+  }
+
+  // The public list, standing in.
   const take = (sightings: Sighting[]) => {
     const now = Date.now()
     // A list with news in it is the truth: a vehicle it leaves out has ended its trip.
-    // A list without news says nothing about the vehicles it has dropped.
+    // A list without news says nothing about the vehicles it has dropped, and nothing new about the others.
     if (sightings.some((one) => now - one.seen < STALLED_MS)) known.clear()
-    for (const one of sightings) known.set(one.vehicle.id, one)
-    answered = now
-    problem = undefined
+    for (const one of sightings) if (one.seen >= (known.get(one.vehicle.id)?.seen ?? 0)) known.set(one.vehicle.id, one)
   }
 
   const ask = async () => {
     const began = Date.now()
-    const sightings = await swuVehicles(getJson, stops.lineOf, SWU_TIMEOUT_MS).catch((failure: unknown) => {
-      // The first failure after an answer is worth a line in the log; the following ones are the same story.
-      if (problem === undefined) log(failure)
-      problem = failure
+    const feed = await onMap().catch((failure: unknown) => {
+      if (!feedDown) log(new Error("SWU's map feed failed, the public list stands in", { cause: failure }))
+      feedDown = true
       return undefined
     })
-    if (sightings) take(sightings)
-    journal(Date.now() - began, sightings)
+    if (feed) feedDown = false
+    // A feed in which nothing changes is no proof that nothing moves: the public list, which names
+    // the time of every report, then has the say. At night, with no vehicle out, it is asked in vain.
+    const lively = feed !== undefined && Date.now() - feed.changed <= QUIET_MS
+    if (lively) show(feed.sightings)
+    const listed = lively
+      ? undefined
+      : await swuVehicles(getJson, stops.lineOf, SWU_TIMEOUT_MS).catch((failure: unknown) => {
+          // The first failure after an answer is worth a line in the log; the following ones are the same story.
+          if (!feed && problem === undefined) log(failure)
+          if (!feed) problem = failure
+          return undefined
+        })
+    if (listed) take(listed)
+    if (feed || listed) {
+      answered = Date.now()
+      problem = undefined
+    }
+    journal(Date.now() - began, lively ? feed.sightings : (listed ?? feed?.sightings), !feed)
   }
 
   // One question at a time, around the clock. Until SWU's first answer there is one on its way to wait for.
@@ -104,7 +184,7 @@ export const vehicleBoard = ({ getJson, stops, log = () => {}, note = () => {} }
     for (const [id, one] of known) if (now - one.seen > KEEP_MS) known.delete(id)
   }
 
-  // While its reports stall SWU knows no trip for a vehicle either: its last one is shown as long as the vehicle is.
+  // SWU knows no trip for a vehicle at times: its last one is shown as long as the vehicle is.
   const trips = cached((vehicle) => swuVehicleTrip(getJson, Number(vehicle)), { freshMs: 10_000, staleMs: KEEP_MS, max: 300 })
 
   return {
