@@ -418,6 +418,11 @@
     rotate: var(--bearing, 0deg);
     transform: translateY(-1.2rem);
   }
+
+  /* Which way it is heading is not known yet. */
+  &:not([data-heading]) > i {
+    display: none;
+  }
 }
 
 /* Positions that are minutes old: the vehicles stand back until SWU reports again. */

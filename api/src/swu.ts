@@ -94,7 +94,7 @@ export const swuRouteNames = async (getJson: GetJson): Promise<Map<number, strin
   )
 }
 
-// --- Vehicles ----------------------------------------------------------------------
+// --- Vehicles, from the public list --------------------------------------------------
 
 const moment = z.iso.datetime({ offset: true })
 const vehicleList = z.object({ VehicleTrip: z.object({ CurrentTimestamp: moment.nullish().catch(undefined), TripData: z.array(z.unknown()).optional() }) })
@@ -144,6 +144,53 @@ export const swuVehicles = async (getJson: GetJson, lineOf: (route: number) => s
     ]
   })
 }
+
+// --- Vehicles, as SWU's own live map gets them ---------------------------------------
+//
+// echtzeit.swu.de, SWU's live map, asks this address. It is not part of SWU's open data and is
+// described nowhere: it can change or go away without notice, and whoever uses it has the public
+// list above to fall back on. Measured on 2026-12-12: a new position for every vehicle once a
+// minute, and a vehicle on a trip is never left out, while the public list hands out only every
+// fifth of these positions and lists no vehicle for three minutes of five.
+const MAP_FEED = 'https://echtzeit.swu.de/json/echtzjs.php?src=gps'
+
+// A parked vehicle is listed with `aktiv: "false"`, an empty line and the depot's position as text.
+const vehicleOnMap = z.object({
+  Fzg: z.coerce.number().int().positive(),
+  Typ: z.string().nullish(),
+  // SWU's route number, as in the public list: 901 for N1.
+  Linie: z.coerce.number().int().positive(),
+  Zielschild: z.string().nullish(),
+  lat: z.number(),
+  lng: z.number(),
+  Abweichung: z.string().nullish(),
+  aktiv: z.literal('true'),
+})
+
+// "+ 02:40" is two minutes forty behind the timetable, "- 00:30" half a minute ahead of it
+// (checked against the public list's deviations, 2026-12-12).
+const behind = (text: string | null | undefined) => {
+  const [, sign, minutes, seconds] = /^\s*([+-])?\s*(\d+):(\d\d)\s*$/.exec(text ?? '') ?? []
+  return minutes && seconds ? (sign === '-' ? -1 : 1) * (Number(minutes) * 60 + Number(seconds)) || 0 : 0
+}
+
+// The feed says neither which way a vehicle is heading nor when it reported: both are for the one who keeps asking to tell.
+export type Spotted = Omit<Vehicle, 'bearing'>
+
+export const swuMapVehicles = async (getJson: GetJson, lineOf: (route: number) => string | undefined, timeoutMs?: number): Promise<Spotted[]> =>
+  z
+    .array(z.unknown())
+    .parse(await getJson(MAP_FEED, timeoutMs))
+    .flatMap((item): Spotted[] => {
+      const parsed = vehicleOnMap.safeParse(item)
+      if (!parsed.success) return []
+      const vehicle = parsed.data
+      const line = lineOf(vehicle.Linie)
+      if (!line) return []
+      return [{ id: vehicle.Fzg, line, mode: vehicle.Typ === 'Strab' ? 'tram' : 'bus', lat: vehicle.lat, lon: vehicle.lng, delaySeconds: behind(vehicle.Abweichung), destination: vehicle.Zielschild ?? '' }]
+    })
+
+// --- A vehicle's trip ----------------------------------------------------------------
 
 const passageAnswer = z.object({
   VehiclePassage: z.object({ State: z.string(), VehicleCategory: z.number().int().nullish(), RouteName: z.string().nullish(), PassageData: z.array(z.unknown()).optional() }),

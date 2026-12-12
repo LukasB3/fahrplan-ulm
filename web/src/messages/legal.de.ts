@@ -17,7 +17,7 @@ export const askSectionId = 'sentence'
 const address = 'Lukas Bossert\nMarienstraße 10\n89231 Neu-Ulm'
 const email = 'bossert.dev@gmail.com'
 const mail: Inline = { text: email, href: `mailto:${email}` }
-const updated = 'Stand: November 2026'
+const updated = 'Stand: Dezember 2026'
 
 const see = (text: string, hash: string): Inline => ({ text, route: 'privacy', hash })
 
@@ -53,7 +53,8 @@ const imprint: LegalDoc = {
       body: [
         {
           list: [
-            'Haltestellen, Linien, Fahrplan, Abfahrten und Fahrzeugpositionen: offene Daten der SWU Verkehr (api.swu.de, gtfs.swu.de).',
+            'Haltestellen, Linien, Fahrplan und Abfahrten: offene Daten der SWU Verkehr (api.swu.de, gtfs.swu.de).',
+            'Fahrzeugpositionen: Echtzeitauskunft der SWU Verkehr (echtzeit.swu.de); ist sie nicht erreichbar, die offenen Daten der SWU Verkehr.',
             'Verbindungen, Ortssuche und Meldungen, die Abfahrten anderer Verkehrsunternehmen, spätere Abfahrten und der weitere Verlauf einer Fahrt: Fahrplanauskunft des DING.',
             'Karten: Stadia Maps, OpenMapTiles und die Mitwirkenden von OpenStreetMap.',
           ],

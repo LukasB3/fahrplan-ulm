@@ -23,12 +23,14 @@ type Props = { stops: MapStop[]; lineStyles: Record<string, LineStyle>; labels: 
 const POLL_MS = 15_000
 // After a question that failed, and while the positions are old, the next one comes sooner.
 const RETRY_MS = 5_000
-// Positions older than this are no longer where the vehicles are: the map says since when it has had no news.
-const STALLED_MS = 60_000
+// SWU has a new position for every vehicle once a minute. Positions older than this, two of those
+// minutes and a half, are no longer where the vehicles are: the map says since when it has had no news.
+const STALLED_MS = 150_000
 const clock = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })
 const FRAME_MS = 66
-// A vehicle that moved further than this between two reports was not driving there: it is set down, not slid.
-const JUMP_DEGREES = 0.006
+// A vehicle that moved further than this between two reports, which come a minute apart, was not
+// driving there: it is set down, not slid. A bus on a fast road covers close to a kilometre in that minute.
+const JUMP_DEGREES = 0.014
 const ULM: [number, number] = [9.9916, 48.3984]
 const REGION: [[number, number], [number, number]] = [
   [9.6, 48.2],
@@ -286,7 +288,9 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
         badge.toggleAttribute('data-selected', selected.current === one.id)
         badge.style.setProperty('--vehicle-color', style?.color ?? '')
         badge.style.setProperty('--vehicle-text', style?.textColor ?? '')
-        badge.style.setProperty('--bearing', `${one.bearing}deg`)
+        // Where a vehicle is heading is known once it has been seen moving; until then it has no pointer.
+        badge.toggleAttribute('data-heading', one.bearing !== null)
+        if (one.bearing !== null) badge.style.setProperty('--bearing', `${one.bearing}deg`)
         const late = Math.round(one.delaySeconds / 60)
         moving.delay.textContent = late >= LATE_FROM ? `+${late}` : ''
         badge.setAttribute('aria-label', `${one.line} ${labels.towards} ${one.destination}${late >= LATE_FROM ? `, ${labels.late.replace('{n}', String(late))}` : ''}`)
