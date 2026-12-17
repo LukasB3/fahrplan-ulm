@@ -171,6 +171,20 @@ describe('the way a vehicle takes, as recorded', () => {
     expect(guessed.map((index) => Math.round(metres(track[index]!, track[index + 1]!)))).toEqual([540, 925, 599, 265])
   })
 
+  it('leaves out what SWU lists before the first stop of the trip', async () => {
+    // Recorded on bus 462 of line 12 on 2026-12-17, on a trip that began half way along the line,
+    // at Am Hohen Rain: SWU's way began with two pieces near Dellmensingen, seven kilometres to
+    // the south, that pass no stop of the trip. Thinned to a point every 280 metres.
+    const { track, guessed } = await swuVehicleWay(swu(() => Promise.resolve(fixture('swu-map-way-more-than-the-trip'))).getJson, 462)
+    // From Am Hohen Rain to ZOB.
+    expect(track[0]).toEqual([48.3309, 9.93857])
+    expect(track.at(-1)).toEqual([48.39737, 9.98367])
+    expect(Math.min(...track.map(([lat]) => lat))).toBeGreaterThan(48.33)
+    // Left to guess: SWU's hole before Haßlerstraße, and from Ehinger Tor to ZOB. In SWU's list two more, of 3.7 and 4.1 kilometres.
+    const metres = ([lat, lon]: [number, number], [toLat, toLon]: [number, number]) => Math.hypot((toLat - lat) * 111_195, (toLon - lon) * 111_195 * Math.cos((lat * Math.PI) / 180))
+    expect(guessed.map((index) => Math.round(metres(track[index]!, track[index + 1]!)))).toEqual([368, 347])
+  })
+
   it("is the public API's track where the map has none", async () => {
     const { getJson, asked } = swu(
       () => Promise.resolve(noWayOnMap),

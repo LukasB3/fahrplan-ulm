@@ -275,33 +275,49 @@ const withEnds = (way: Step[], stops: Spot[]): Step[] => {
   return [...before, ...(before.length ? [guess(way[0]!), ...way.slice(1)] : way), ...after]
 }
 
-// A hole cuts SWU's way into pieces, and SWU does not always list them in the order the vehicle
-// drives them: for a bus that left out two villages of its line, the pieces of the short cut came
-// first and the regular way after them, which joined them with straight lines of seven kilometres
-// across the town (line 11, 2026-12-17). Each piece runs the right way round. So they are put in a row: first the piece
+// A hole cuts SWU's way into pieces.
+const pieces = (way: Spot[]): Spot[][] => {
+  const cut: Spot[][] = []
+  for (const [index, spot] of way.entries()) {
+    if (index > 0 && !leap(way[index - 1]!, spot)) cut.at(-1)!.push(spot)
+    else cut.push([spot])
+  }
+  return cut
+}
+const passes = (piece: Spot[], stop: Spot) => metresFromWay(stop, piece) <= OFF_WAY_METRES
+
+// SWU does not always list the pieces in the order the vehicle drives them: for a bus that left
+// out two villages of its line, the pieces of the short cut came first and the regular way after
+// them, which joined them with straight lines of seven kilometres across the town (line 11,
+// 2026-12-17). Each piece runs the right way round. So they are put in a row: first the piece
 // with the earliest stop of the trip on it, then after each the one that begins nearest to where
 // it ended. On a ring the way comes back to that stop, and the piece that begins there is the
 // first. Without a stop of this trip on the way, SWU's first piece stays the first.
-const inTripOrder = (way: Spot[], stops: Spot[]): Spot[] => {
-  const left: Spot[][] = []
-  for (const [index, spot] of way.entries()) {
-    if (index > 0 && !leap(way[index - 1]!, spot)) left.at(-1)!.push(spot)
-    else left.push([spot])
-  }
-  if (left.length < 2) return way
-  const passes = (piece: Spot[], stop: Spot) => metresFromWay(stop, piece) <= OFF_WAY_METRES
+const inTripOrder = (listed: Spot[][], stops: Spot[]): Spot[][] => {
+  const left = [...listed]
   const first = stops.find((stop) => left.some((piece) => passes(piece, stop)))
-  let from = first ?? way[0]!
+  let from = first ?? left[0]![0]!
   let among = first ? left.filter((piece) => passes(piece, first)) : left.slice(0, 1)
-  const ordered: Spot[] = []
+  const ordered: Spot[][] = []
   while (left.length) {
     const next = among.reduce((nearest, piece) => (metresBetween(from, piece[0]!) < metresBetween(from, nearest[0]!) ? piece : nearest))
     left.splice(left.indexOf(next), 1)
-    ordered.push(...next)
+    ordered.push(next)
     from = next.at(-1)!
     among = left
   }
   return ordered
+}
+
+// SWU's way can hold more than the trip: for a bus of line 12 that began its trip half way along
+// the line, at Am Hohen Rain, the way began with two pieces of the line before that stop, seven
+// kilometres to the south, and a tram of line 4 from Örlinger Straße likewise (2026-12-17). A
+// piece before the first one that passes a stop of the trip, or after the last one that does, is
+// not part of the trip.
+const ofTheTrip = (ordered: Spot[][], stops: Spot[]): Spot[][] => {
+  const onTrip = (piece: Spot[]) => stops.some((stop) => passes(piece, stop))
+  const first = ordered.findIndex(onTrip)
+  return first < 0 ? ordered : ordered.slice(first, ordered.findLastIndex(onTrip) + 1)
 }
 
 // The metres of a way that are a guess.
@@ -311,16 +327,20 @@ const guessedMetres = (way: Step[]) => way.reduce((metres, step, index) => (inde
 // after the next hole, the row goes on with that piece and hangs the one it left out on the end:
 // a bus of line 14 was drawn 1.5 kilometres back from its last stop but one and 1.6 kilometres
 // forth again, while SWU's order was right and had a hole of 925 metres (2026-12-17, for a minute
-// as the trip began). So both orders are finished, and the one with less to guess is the way.
-// SWU's where they are level.
+// as the trip began). So both orders are finished, and the one with less to guess is the way,
+// SWU's where they are level. Only then is left out what is not part of the trip: done first,
+// SWU's order could win by losing a piece that belongs between two stops and merely stands at the
+// wrong end of the list.
 const mapWay = async (getJson: GetJson, vehicle: number): Promise<{ way: Step[]; stops: TripWay['stops'] }> => {
   const { Lane, StopPoints } = wayOnMap.parse(await getJson(`${MAP_WAY}?VehicleNumber=${vehicle}&Pattern=CarriageWay`)).Pattern
   const way = valid(Lane?.Data, wayPoint)
   const stops = valid(StopPoints?.Data, stopOnWay)
   if (way.length < 2) return { way: [], stops }
-  const asListed = withEnds(steps(way), stops)
-  const inARow = withEnds(steps(inTripOrder(way, stops)), stops)
-  return { way: guessedMetres(inARow) < guessedMetres(asListed) ? inARow : asListed, stops }
+  const finished = (ordered: Spot[][]) => withEnds(steps(ordered.flat()), stops)
+  const asListed = pieces(way)
+  const inARow = inTripOrder(asListed, stops)
+  const ordered = guessedMetres(finished(inARow)) < guessedMetres(finished(asListed)) ? inARow : asListed
+  return { way: finished(ofTheTrip(ordered, stops)), stops }
 }
 
 const publicTrack = async (getJson: GetJson, vehicle: number): Promise<Step[]> =>
