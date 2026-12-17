@@ -1,7 +1,7 @@
 import { cached } from './cache.js'
 import { headingFrom, metresBetween, type Spot } from './geo.js'
 import type { StopDirectory } from './stops.js'
-import { type Sighting, swuMapVehicles, swuVehicles, swuVehicleTrip, swuVehicleWay } from './swu.js'
+import { type Sighting, stopsBeyond, swuMapVehicles, swuVehicles, swuVehicleTrip, swuVehicleWay, type TripWay } from './swu.js'
 import type { Vehicles, VehicleTrip } from './types.js'
 import type { GetJson } from './upstream.js'
 
@@ -30,6 +30,8 @@ const KEEP_MS = 7 * 60_000
 // The way of a trip stays as it is while the trip lasts: SWU is asked for it once in this time,
 // not with every look at the stops. A vehicle that has turned round shows its old way that long at most.
 const WAY_FRESH_MS = 60_000
+// A vehicle this near to the last stop of its way, with no stop ahead of it, has arrived there.
+const ARRIVED_METRES = 50
 const HOUR_MS = 3_600_000
 // A vehicle has to have come this far for the way it came to say where it is heading ...
 const MOVED_METRES = 20
@@ -197,15 +199,23 @@ export const vehicleBoard = ({ getJson, stops, log = () => {}, note = () => {} }
       }
     },
     trip: async (vehicle: number): Promise<VehicleTrip> => {
-      const [stops, way] = await Promise.all([
+      const [listed, onWay] = await Promise.all([
         trips(String(vehicle)),
         // The way is a nicety: the stops are shown without it too.
         ways(String(vehicle)).then(
           (answer) => answer.value,
-          () => ({ track: [], guessed: [] }),
+          (): TripWay => ({ track: [], guessed: [], stops: [] }),
         ),
       ])
-      return { ...stops.value, ...way }
+      const { last, ...trip } = listed.value
+      const { stops, ...way } = onWay
+      // SWU goes on naming a trip while the vehicle waits at its end: no stop is left then.
+      const at = known.get(vehicle)?.vehicle
+      const end = stops.at(-1)
+      const arrived = trip.stops.length === 0 && at !== undefined && end !== undefined && metresBetween(at, end) <= ARRIVED_METRES
+      const beyond = stopsBeyond(last, stops)
+      // Where the trip ends is the last stop there is, timed or not.
+      return { ...trip, destination: beyond.at(-1)?.name ?? trip.destination, later: arrived ? [] : beyond, ...way }
     },
   }
 }

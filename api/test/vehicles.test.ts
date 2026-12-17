@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { swuMapVehicles, swuVehicles, swuVehicleTrip, swuVehicleWay } from '../src/swu.js'
+import { stopsBeyond, swuMapVehicles, swuVehicles, swuVehicleTrip, swuVehicleWay } from '../src/swu.js'
 import { UnknownVehicle, type GetJson } from '../src/upstream.js'
 import { vehicleBoard } from '../src/vehicles.js'
 
@@ -69,6 +69,8 @@ describe("a vehicle's trip, as recorded", () => {
     // The first two stops in the recording are behind the tram.
     expect(trip.stops.map((stop) => stop.name)).toEqual(['Königstraße', 'Sonnenstraße', 'Söflingen'])
     expect(trip.stops[0]!.planned).toMatch(/^2026-11-15T\d\d:\d\d:00\.000Z$/)
+    // The last stop of SWU's list, by which the stops after it are found on the way.
+    expect(trip.last).toEqual({ name: 'Söflingen', platform: 'de:08421:1300:1:11', number: 1300 })
   })
 
   it('reports a vehicle that is on no trip', async () => {
@@ -119,6 +121,13 @@ describe('the way a vehicle takes, as recorded', () => {
     expect(guessed).toEqual([0, 5, 10])
   })
 
+  it('comes with the stops of the trip, the first and the last included', async () => {
+    const { stops } = await swuVehicleWay(swu(() => Promise.resolve(fixture('swu-map-way'))).getJson, 45)
+    // The recording keeps three stops of each end.
+    expect(stops.map((stop) => stop.name)).toEqual(['Söflingen', 'Sonnenstraße', 'Königstraße', 'Thüringenweg', 'Mecklenburgweg', 'Ostpreußenweg'])
+    expect(stops[4]).toEqual({ name: 'Mecklenburgweg', number: 1072, platform: 'de:08421:1072:0:11', lat: 48.43444, lon: 10.02387 })
+  })
+
   it('stays as it is where no stop is on it', async () => {
     const recorded = fixture('swu-map-way') as { Pattern: { Lane: unknown; StopPoints: { Data: { PlatformLatitude: number }[] } } }
     // The stops of another trip, a long way to the north.
@@ -146,7 +155,7 @@ describe('the way a vehicle takes, as recorded', () => {
   })
 
   it('is empty where SWU knows none', async () => {
-    expect(await swuVehicleWay(swu(() => Promise.resolve(noWayOnMap)).getJson, 45)).toEqual({ track: [], guessed: [] })
+    expect(await swuVehicleWay(swu(() => Promise.resolve(noWayOnMap)).getJson, 45)).toEqual({ track: [], guessed: [], stops: [] })
     // The public API in the days before its track went missing altogether.
     const empty = { VehiclePattern: { State: 'ok', PatternData: { StopPoints: [], TrackPoints: [] } } }
     expect(
@@ -157,7 +166,7 @@ describe('the way a vehicle takes, as recorded', () => {
         ).getJson,
         45,
       ),
-    ).toEqual({ track: [], guessed: [] })
+    ).toEqual({ track: [], guessed: [], stops: [] })
   })
 
   it('cannot be had when the map cannot be asked and the public API has no track', async () => {
@@ -324,6 +333,48 @@ describe("the vehicle board, from SWU's own map", () => {
   })
 })
 
+describe("the stops after the last one of SWU's list", () => {
+  const stop = (name: string, number: number, platform: string | null = `de:08421:${number}:0:1`) => ({ name, number, platform })
+  const way = [stop('Söflingen', 1300), stop('Sonnenstraße', 1310), stop('Königstraße', 1311), stop('Thüringenweg', 1073), stop('Mecklenburgweg', 1072), stop('Ostpreußenweg', 1070)]
+
+  it('are those the way names after it', () => {
+    expect(stopsBeyond(stop('Mecklenburgweg', 1072), way)).toEqual([{ name: 'Ostpreußenweg' }])
+    expect(stopsBeyond(stop('Thüringenweg', 1073), way)).toEqual([{ name: 'Mecklenburgweg' }, { name: 'Ostpreußenweg' }])
+  })
+
+  it('are found by the number of the stop where the platforms are named differently', () => {
+    expect(stopsBeyond(stop('Mecklenburgweg', 1072, 'de:08421:1072:0:B_Bau'), way)).toEqual([{ name: 'Ostpreußenweg' }])
+    expect(stopsBeyond(stop('Mecklenburgweg', 1072, null), way)).toEqual([{ name: 'Ostpreußenweg' }])
+  })
+
+  it('are none when the list goes to the end of the way', () => {
+    expect(stopsBeyond(stop('Ostpreußenweg', 1070), way)).toEqual([])
+  })
+
+  it('name a stop once, though the way goes on to another platform of it', () => {
+    // Bus 305 of line 8 on 2026-12-17: listed up to platform F of Universität Süd, where it ends; it waits at platform B.
+    const toTheUniversity = [stop('Kelternweg', 1251), stop('Eselsberg Hasenkopf', 1200, 'de:08421:1200:0:4'), stop('Universität Süd', 1240, 'de:08421:1240:1:F'), stop('Universität Süd', 1240, 'de:08421:1240:1:B')]
+    expect(stopsBeyond(stop('Universität Süd', 1240, 'de:08421:1240:1:F'), toTheUniversity)).toEqual([])
+    expect(stopsBeyond(stop('Eselsberg Hasenkopf', 1200, 'de:08421:1200:0:4'), toTheUniversity)).toEqual([{ name: 'Universität Süd' }])
+  })
+
+  it('are counted from the last time the way passes that stop', () => {
+    // A ring: out of ZOB and back to it.
+    const ring = [stop('ZOB', 1001), stop('Ehinger Tor', 1350, 'de:08421:1350:1:B'), stop('Einsingen', 1400), stop('Ehinger Tor', 1350, 'de:08421:1350:1:E'), stop('ZOB', 1001)]
+    expect(stopsBeyond(stop('Ehinger Tor', 1350, 'de:08421:1350:1:E'), ring)).toEqual([{ name: 'ZOB' }])
+    expect(stopsBeyond(stop('Ehinger Tor', 1350, null), ring)).toEqual([{ name: 'ZOB' }])
+  })
+
+  it('are none when the way is that of another trip', () => {
+    // The stop is not on it at all ...
+    expect(stopsBeyond(stop('Hauptbahnhof', 1008), way)).toEqual([])
+    // ... or the vehicle has turned round: where the list of its last trip ends, the way of its next one begins.
+    expect(stopsBeyond(stop('Söflingen', 1300), way)).toEqual([])
+    expect(stopsBeyond(stop('Sonnenstraße', 1310, 'de:08421:1310:0:9'), way)).toEqual([])
+    expect(stopsBeyond(undefined, way)).toEqual([])
+  })
+})
+
 describe("the vehicle board, asked for a vehicle's trip", () => {
   // SWU as it answers for one tram: its stops from the public API, its way from the map.
   const swu = (way: () => Promise<unknown> = () => Promise.resolve(fixture('swu-map-way'))) => {
@@ -359,6 +410,48 @@ describe("the vehicle board, asked for a vehicle's trip", () => {
     expect(trip.guessed).toEqual([0, 5, 10])
   })
 
+  it('adds the last stop, which SWU lists without a time', async () => {
+    // Tram 45 to Böfingen as SWU lists it since December 2026: up to Mecklenburgweg, one stop short of the end.
+    const listed = fixture('swu-passage') as { VehiclePassage: { PassageData: Record<string, unknown>[] } }
+    Object.assign(listed.VehiclePassage.PassageData.at(-1)!, { StopName: 'Mecklenburgweg', StopCode: 'MECK', StopNumber: 1072, StopPointCode: 'de:08421:1072:0:11' })
+    const getJson: GetJson = (url) => Promise.resolve(url.includes('echtzjs.php') ? [] : url.includes('/Passage') ? listed : fixture('swu-map-way'))
+    const trip = await vehicleBoard({ getJson, stops: { lineOf } }).trip(45)
+    expect(trip.stops.at(-1)!.name).toBe('Mecklenburgweg')
+    expect(trip.later).toEqual([{ name: 'Ostpreußenweg' }])
+    expect(trip.destination).toBe('Ostpreußenweg')
+    expect(trip).not.toHaveProperty('last')
+  })
+
+  // Tram 45 past Mecklenburgweg, its last stop with a time, at the place the map's feed reports.
+  const pastTheList = (lat: number, lng: number): GetJson => {
+    const listed = fixture('swu-passage') as { VehiclePassage: { PassageData: Record<string, unknown>[] } }
+    for (const call of listed.VehiclePassage.PassageData) call.ArrivalCountdown = -30
+    Object.assign(listed.VehiclePassage.PassageData.at(-1)!, { StopName: 'Mecklenburgweg', StopCode: 'MECK', StopNumber: 1072, StopPointCode: 'de:08421:1072:0:11' })
+    const feed = [{ Fzg: '45', Typ: 'Strab', Linie: '1', Zielschild: 'Böfingen', lat, lng, Abweichung: '00:00', aktiv: 'true' }]
+    return (url) => Promise.resolve(url.includes('echtzjs.php') ? feed : url.includes('/Passage') ? listed : fixture('swu-map-way'))
+  }
+
+  it('names the last stop as the only one left on the way to it', async () => {
+    // Halfway between Mecklenburgweg and Ostpreußenweg.
+    const board = vehicleBoard({ getJson: pastTheList(48.4344, 10.0271), stops: { lineOf } })
+    await board.all()
+    expect(await board.trip(45)).toMatchObject({ stops: [], later: [{ name: 'Ostpreußenweg' }] })
+  })
+
+  it('has no stop left for a vehicle that waits at the last one', async () => {
+    // Twenty metres from the platform of Ostpreußenweg.
+    const board = vehicleBoard({ getJson: pastTheList(48.434353, 10.03015), stops: { lineOf } })
+    await board.all()
+    expect(await board.trip(45)).toMatchObject({ stops: [], later: [], destination: 'Ostpreußenweg' })
+  })
+
+  it('adds no stop from the way of another trip', async () => {
+    // The recorded stops are those of a tram to Söflingen, the recorded way that of one to Böfingen.
+    const trip = await vehicleBoard({ getJson: swu().getJson, stops: { lineOf } }).trip(47)
+    expect(trip.later).toEqual([])
+    expect(trip.destination).toBe('Söflingen')
+  })
+
   it('asks for the way once a minute, however often the stops are looked at', async () => {
     const { getJson, asked } = swu()
     const board = vehicleBoard({ getJson, stops: { lineOf } })
@@ -376,7 +469,7 @@ describe("the vehicle board, asked for a vehicle's trip", () => {
     const { getJson, asked } = swu(() => Promise.reject(new Error('echtzeit.swu.de answered 404')))
     const trip = await vehicleBoard({ getJson, stops: { lineOf } }).trip(47)
     expect(trip.stops).toHaveLength(3)
-    expect(trip).toMatchObject({ track: [], guessed: [] })
+    expect(trip).toMatchObject({ later: [], track: [], guessed: [] })
     // The public API was asked in the map's place.
     expect(asked).toEqual({ stops: 1, way: 1, track: 1 })
   })
