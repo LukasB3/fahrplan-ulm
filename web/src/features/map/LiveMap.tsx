@@ -27,10 +27,6 @@ const RETRY_MS = 5_000
 // minutes and a half, are no longer where the vehicles are: the map says since when it has had no news.
 const STALLED_MS = 150_000
 const clock = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })
-const FRAME_MS = 66
-// A vehicle that moved further than this between two reports, which come a minute apart, was not
-// driving there: it is set down, not slid. A bus on a fast road covers close to a kilometre in that minute.
-const JUMP_DEGREES = 0.014
 const ULM: [number, number] = [9.9916, 48.3984]
 const REGION: [[number, number], [number, number]] = [
   [9.6, 48.2],
@@ -41,7 +37,10 @@ const TOUCH_REACH = 14
 const LATE_FROM = 2
 
 type Position = [lon: number, lat: number]
-type Moving = { marker: Marker; badge: HTMLElement; delay: HTMLElement; from: Position; to: Position; shown: Position; since: number }
+// A vehicle on the map stands where SWU last reported it. It is not slid from one report to the
+// next: the reports come a minute apart, and a glide between them shows the vehicle in places
+// where nobody saw it (Lukas, 2026-12-17).
+type Shown = { marker: Marker; badge: HTMLElement; delay: HTMLElement }
 
 // The map lives outside the page: built on the first visit and kept when the
 // tab is left, so coming back costs neither a new set of tiles nor a new
@@ -49,7 +48,7 @@ type Moving = { marker: Marker; badge: HTMLElement; delay: HTMLElement; from: Po
 type Live = {
   map: MapLibre
   host: HTMLDivElement
-  vehicles: Map<number, Moving>
+  vehicles: Map<number, Shown>
   here?: Marker
   // The way that is drawn, so that the same way coming in again costs no new drawing.
   way?: string
@@ -262,26 +261,17 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
   }, [stops])
 
   // The vehicles: asked for every 15 seconds while the page is on screen, and
-  // slid from where they were shown to where they now are.
+  // set where they were last reported.
   useEffect(() => {
     const current = live
     if (!current) return
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let frame = 0
     let timer: number | undefined
-    let drawn = 0
     // Counts the times the page came on screen: an answer that arrives for an earlier time is dropped.
     let watch = 0
     let watching = false
     let misses = 0
 
-    const moveTo = (moving: Moving, position: Position) => {
-      moving.shown = position
-      moving.marker.setLngLat(position)
-    }
-
     const report = (vehicles: Vehicle[]) => {
-      const now = performance.now()
       reported.current = new Map(vehicles.map((one) => [one.id, one]))
       for (const [id, gone] of current.vehicles) {
         if (reported.current.has(id)) continue
@@ -289,9 +279,9 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
         current.vehicles.delete(id)
       }
       for (const one of vehicles) {
-        const to: Position = [one.lon, one.lat]
-        let moving = current.vehicles.get(one.id)
-        if (!moving) {
+        const at: Position = [one.lon, one.lat]
+        let shown = current.vehicles.get(one.id)
+        if (!shown) {
           const badge = document.createElement('button')
           badge.type = 'button'
           badge.className = 'vehicle'
@@ -306,18 +296,13 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
           // would scale its place on the map along with it.
           const pin = document.createElement('div')
           pin.append(badge)
-          moving = { marker: new Marker({ element: pin }).setLngLat(to).addTo(current.map), badge, delay, from: to, to, shown: to, since: now }
-          current.vehicles.set(one.id, moving)
-        }
-        const far = Math.abs(to[0] - moving.shown[0]) + Math.abs(to[1] - moving.shown[1]) > JUMP_DEGREES
-        moving.from = still || far ? to : moving.shown
-        moving.to = to
-        moving.since = now
-        if (still || far) moveTo(moving, to)
+          shown = { marker: new Marker({ element: pin }).setLngLat(at).addTo(current.map), badge, delay }
+          current.vehicles.set(one.id, shown)
+        } else shown.marker.setLngLat(at)
 
         // A vehicle changes line and direction at the end of its trip.
         const style = one.mode === 'train' ? undefined : lineStyles[one.line]
-        const { badge } = moving
+        const { badge } = shown
         if (badge.firstChild?.nodeType === Node.TEXT_NODE) badge.firstChild.textContent = one.line
         else badge.prepend(one.line)
         badge.toggleAttribute('data-tram', one.mode === 'tram')
@@ -328,7 +313,7 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
         badge.toggleAttribute('data-heading', one.bearing !== null)
         if (one.bearing !== null) badge.style.setProperty('--bearing', `${one.bearing}deg`)
         const late = Math.round(one.delaySeconds / 60)
-        moving.delay.textContent = late >= LATE_FROM ? `+${late}` : ''
+        shown.delay.textContent = late >= LATE_FROM ? `+${late}` : ''
         badge.setAttribute('aria-label', `${one.line} ${labels.towards} ${one.destination}${late >= LATE_FROM ? `, ${labels.late.replace('{n}', String(late))}` : ''}`)
       }
       // The sheet of the tapped vehicle follows it.
@@ -359,17 +344,6 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
       timer = window.setTimeout(() => void poll(during), next)
     }
 
-    const slide = (now: number) => {
-      frame = requestAnimationFrame(slide)
-      if (now - drawn < FRAME_MS) return
-      drawn = now
-      for (const moving of current.vehicles.values()) {
-        if (moving.shown === moving.to) continue
-        const done = Math.min(1, (now - moving.since) / POLL_MS)
-        moveTo(moving, done === 1 ? moving.to : [moving.from[0] + (moving.to[0] - moving.from[0]) * done, moving.from[1] + (moving.to[1] - moving.from[1]) * done])
-      }
-    }
-
     // Nothing is fetched or drawn while the page is not looked at.
     const follow = () => {
       const visible = document.visibilityState === 'visible'
@@ -377,17 +351,13 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
       watching = visible
       watch++
       window.clearTimeout(timer)
-      cancelAnimationFrame(frame)
-      if (!visible) return
-      void poll(watch)
-      if (!still) frame = requestAnimationFrame(slide)
+      if (visible) void poll(watch)
     }
     follow()
     document.addEventListener('visibilitychange', follow)
     return () => {
       watch++
       window.clearTimeout(timer)
-      cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', follow)
     }
   }, [lineStyles, labels.towards, labels.late])
@@ -396,10 +366,10 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
   const vehicleId = vehicle?.id
   useEffect(() => {
     selected.current = vehicleId
-    for (const [id, moving] of live?.vehicles ?? []) {
-      moving.badge.toggleAttribute('data-selected', id === vehicleId)
+    for (const [id, shown] of live?.vehicles ?? []) {
+      shown.badge.toggleAttribute('data-selected', id === vehicleId)
       // The tapped one lies on top of its neighbours.
-      moving.marker.getElement().style.zIndex = id === vehicleId ? '1' : ''
+      shown.marker.getElement().style.zIndex = id === vehicleId ? '1' : ''
     }
     setTrip(undefined)
     // The way of the vehicle that was tapped before is not this one's.
