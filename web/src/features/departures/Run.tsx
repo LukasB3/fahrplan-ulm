@@ -38,8 +38,9 @@ const timeColumn = 'w-[2.875rem] shrink-0 tabular-nums'
 // struck out, and the live one says how: red when late, green when on time or
 // early. A run without live data shows the timetable alone. Without `stops`
 // the list is still on its way. `here` sets the first stop apart: the one the
-// run was opened at.
-export function StopTimes({ stops, here = false, color, labels }: { stops: Call[] | undefined; here?: boolean; color?: string; labels: TimesLabels }) {
+// run was opened at. `later` are the stops after those which nobody has a
+// time for: they end the list by their names alone.
+export function StopTimes({ stops, later = [], here = false, color, labels }: { stops: Call[] | undefined; later?: { name: string }[]; here?: boolean; color?: string; labels: TimesLabels }) {
   const live = stops?.some((stop) => stop.expected !== null) ?? false
   return (
     <div className="overflow-hidden rounded-card bg-bg px-4 py-1.5" style={color ? ({ '--rail': color } as CSSProperties) : undefined}>
@@ -75,6 +76,15 @@ export function StopTimes({ stops, here = false, color, labels }: { stops: Call[
             </li>
           )
         })}
+        {later.map((stop, index) => (
+          <li key={`${stop.name} ${index}`} className="flex min-h-10 items-center gap-2">
+            {/* The room of the times above it, so the stops stand in one column. */}
+            {stops && stops.length > 0 && <span className={timeColumn} />}
+            {live && <span className={timeColumn} />}
+            <span className="rail" />
+            <span className="min-w-0 flex-1 truncate py-1.5 pl-1">{stop.name}</span>
+          </li>
+        ))}
         {!stops && <li className="h-10 motion-safe:animate-pulse" />}
       </ol>
     </div>
