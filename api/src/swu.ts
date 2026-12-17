@@ -243,7 +243,8 @@ const guess = (spot: Spot): Step => ({ ...spot, guessed: true })
 // the next stop, up to seven kilometres on (measured 2026-12-17). Where SWU knows the way its
 // points are 16 metres apart in the middle, and only one piece in a thousand is longer than this.
 const LEAP_METRES = 300
-const steps = (way: Spot[]): Step[] => way.map((spot, index) => ({ ...spot, guessed: index > 0 && metresBetween(way[index - 1]!, spot) > LEAP_METRES }))
+const leap = (from: Spot, to: Spot) => metresBetween(from, to) > LEAP_METRES
+const steps = (way: Spot[]): Step[] => way.map((spot, index) => ({ ...spot, guessed: index > 0 && leap(way[index - 1]!, spot) }))
 
 // A coordinate, as a number or written out. An empty one is none.
 const degrees = z.coerce.number().refine((value) => value !== 0)
@@ -274,11 +275,40 @@ const withEnds = (way: Step[], stops: Spot[]): Step[] => {
   return [...before, ...(before.length ? [guess(way[0]!), ...way.slice(1)] : way), ...after]
 }
 
+// A hole cuts SWU's way into pieces, and SWU does not always list them in the order the vehicle
+// drives them: for a bus that left out two villages of its line, the pieces of the short cut came
+// first and the regular way after them, which joined them with straight lines of seven kilometres
+// across the town (line 11, 2026-12-17). Each piece runs the right way round. So they are put in a row: first the piece
+// with the earliest stop of the trip on it, then after each the one that begins nearest to where
+// it ended. On a ring the way comes back to that stop, and the piece that begins there is the
+// first. Without a stop of this trip on the way, SWU's first piece stays the first.
+const inTripOrder = (way: Spot[], stops: Spot[]): Spot[] => {
+  const left: Spot[][] = []
+  for (const [index, spot] of way.entries()) {
+    if (index > 0 && !leap(way[index - 1]!, spot)) left.at(-1)!.push(spot)
+    else left.push([spot])
+  }
+  if (left.length < 2) return way
+  const passes = (piece: Spot[], stop: Spot) => metresFromWay(stop, piece) <= OFF_WAY_METRES
+  const first = stops.find((stop) => left.some((piece) => passes(piece, stop)))
+  let from = first ?? way[0]!
+  let among = first ? left.filter((piece) => passes(piece, first)) : left.slice(0, 1)
+  const ordered: Spot[] = []
+  while (left.length) {
+    const next = among.reduce((nearest, piece) => (metresBetween(from, piece[0]!) < metresBetween(from, nearest[0]!) ? piece : nearest))
+    left.splice(left.indexOf(next), 1)
+    ordered.push(...next)
+    from = next.at(-1)!
+    among = left
+  }
+  return ordered
+}
+
 const mapWay = async (getJson: GetJson, vehicle: number): Promise<{ way: Step[]; stops: TripWay['stops'] }> => {
   const { Lane, StopPoints } = wayOnMap.parse(await getJson(`${MAP_WAY}?VehicleNumber=${vehicle}&Pattern=CarriageWay`)).Pattern
   const way = valid(Lane?.Data, wayPoint)
   const stops = valid(StopPoints?.Data, stopOnWay)
-  return { way: way.length > 1 ? withEnds(steps(way), stops) : [], stops }
+  return { way: way.length > 1 ? withEnds(steps(inTripOrder(way, stops)), stops) : [], stops }
 }
 
 const publicTrack = async (getJson: GetJson, vehicle: number): Promise<Step[]> =>
