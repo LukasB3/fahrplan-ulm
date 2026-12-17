@@ -54,7 +54,7 @@ const imprint: LegalDoc = {
         {
           list: [
             'Haltestellen, Linien, Fahrplan und Abfahrten: offene Daten der SWU Verkehr (api.swu.de, gtfs.swu.de).',
-            'Fahrzeugpositionen: Echtzeitauskunft der SWU Verkehr (echtzeit.swu.de); ist sie nicht erreichbar, die offenen Daten der SWU Verkehr.',
+            'Fahrzeugpositionen und Fahrwege: Echtzeitauskunft der SWU Verkehr (echtzeit.swu.de); ist sie nicht erreichbar, die offenen Daten der SWU Verkehr.',
             'Verbindungen, Ortssuche und Meldungen, die Abfahrten anderer Verkehrsunternehmen, spätere Abfahrten und der weitere Verlauf einer Fahrt: Fahrplanauskunft des DING.',
             'Karten: Stadia Maps, OpenMapTiles und die Mitwirkenden von OpenStreetMap.',
           ],
