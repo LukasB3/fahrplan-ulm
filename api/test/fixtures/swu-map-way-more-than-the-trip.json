@@ -1,0 +1,365 @@
+{
+ "Pattern": {
+  "State": "ok",
+  "Type": "Vehicle",
+  "Pattern": "CarriageWay",
+  "VehicleNumber": 462,
+  "RouteName": "12",
+  "RouteNumber": 12,
+  "RouteColor": "rgb(178,44,43)",
+  "StopPoints": {
+   "Data": [
+    {
+     "StopName": "Am Hohen Rain",
+     "StopNumber": 1675,
+     "StopPointName": "Am Hohen Rain Steig A",
+     "StopPointNumber": "de:08421:1655:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.33090277777778,
+     "PlatformLongitude": 9.938588888888889,
+     "PlatformBearing": 1
+    },
+    {
+     "StopName": "Wollgrasweg",
+     "StopNumber": 1654,
+     "StopPointName": "Wollgrasweg Steig A",
+     "StopPointNumber": "de:08421:1654:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.331944444444446,
+     "PlatformLongitude": 9.933847222222223,
+     "PlatformBearing": 308
+    },
+    {
+     "StopName": "Riedlenstraße",
+     "StopNumber": 1653,
+     "StopPointName": "Riedlenstraße Steig A",
+     "StopPointNumber": "de:08421:1653:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.33487,
+     "PlatformLongitude": 9.936715,
+     "PlatformBearing": 127
+    },
+    {
+     "StopName": "Hoher Berg",
+     "StopNumber": 1652,
+     "StopPointName": "Hoher Berg Steig A",
+     "StopPointNumber": "de:08421:1652:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "04",
+     "PlatformLatitude": 48.338521388888886,
+     "PlatformLongitude": 9.93916638888889,
+     "PlatformBearing": 19
+    },
+    {
+     "StopName": "Zollbrücke",
+     "StopNumber": 1651,
+     "StopPointName": "Zollbrücke Steig A",
+     "StopPointNumber": "de:08421:1651:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.34318444444445,
+     "PlatformLongitude": 9.941634444444444,
+     "PlatformBearing": 36
+    },
+    {
+     "StopName": "Kastbrücke",
+     "StopNumber": 1590,
+     "StopPointName": "Kastbrücke Steig A",
+     "StopPointNumber": "de:08421:1590:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.36195638888889,
+     "PlatformLongitude": 9.962871388888889,
+     "PlatformBearing": 339
+    },
+    {
+     "StopName": "Hans-Reyhing-Weg",
+     "StopNumber": 1528,
+     "StopPointName": "Hans-Reyhing-Weg Steig A",
+     "StopPointNumber": "de:08421:1528:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.37505111111111,
+     "PlatformLongitude": 9.955752222222221,
+     "PlatformBearing": 67
+    },
+    {
+     "StopName": "Haßlerstraße",
+     "StopNumber": 1359,
+     "StopPointName": "Haßlerstraße Steig A",
+     "StopPointNumber": "de:08421:1359:0:3",
+     "PlatformName": "A",
+     "PlatformNumber": "03",
+     "PlatformLatitude": 48.38939388888889,
+     "PlatformLongitude": 9.97865388888889,
+     "PlatformBearing": 16
+    },
+    {
+     "StopName": "Ehinger Tor",
+     "StopNumber": 1350,
+     "StopPointName": "Ehinger Tor Steig B",
+     "StopPointNumber": "de:08421:1350:1:B",
+     "PlatformName": "B",
+     "PlatformNumber": "03",
+     "PlatformLatitude": 48.39471,
+     "PlatformLongitude": 9.98121,
+     "PlatformBearing": 21
+    },
+    {
+     "StopName": "ZOB",
+     "StopNumber": 1000,
+     "StopPointName": "ZOB Steig E",
+     "StopPointNumber": "de:08421:1000:0:E",
+     "PlatformName": "E",
+     "PlatformNumber": "05",
+     "PlatformLatitude": 48.397373888888886,
+     "PlatformLongitude": 9.98367388888889,
+     "PlatformBearing": 183
+    }
+   ]
+  },
+  "Lane": {
+   "Data": [
+    {
+     "Lat": 48.30591055555559,
+     "Lng": 9.90705111111111
+    },
+    {
+     "Lat": 48.3072958333333,
+     "Lng": 9.90845083333333
+    },
+    {
+     "Lat": 48.3090422222222,
+     "Lng": 9.90982444444444
+    },
+    {
+     "Lat": 48.3106197222222,
+     "Lng": 9.91117305555556
+    },
+    {
+     "Lat": 48.3123405555556,
+     "Lng": 9.913035
+    },
+    {
+     "Lat": 48.3141788888889,
+     "Lng": 9.91515555555555
+    },
+    {
+     "Lat": 48.3152311111111,
+     "Lng": 9.91756
+    },
+    {
+     "Lat": 48.3166408333333,
+     "Lng": 9.91999638888889
+    },
+    {
+     "Lat": 48.3187163888889,
+     "Lng": 9.92139416666667
+    },
+    {
+     "Lat": 48.320745,
+     "Lng": 9.92277611111111
+    },
+    {
+     "Lat": 48.3228705555556,
+     "Lng": 9.92464333333333
+    },
+    {
+     "Lat": 48.32492749999999,
+     "Lng": 9.92634194444444
+    },
+    {
+     "Lat": 48.3268347222222,
+     "Lng": 9.92855805555556
+    },
+    {
+     "Lat": 48.3280597222222,
+     "Lng": 9.93176277777778
+    },
+    {
+     "Lat": 48.3281366666667,
+     "Lng": 9.93192944444445
+    },
+    {
+     "Lat": 48.3008544444444,
+     "Lng": 9.90230916666667
+    },
+    {
+     "Lat": 48.3029594444444,
+     "Lng": 9.90190944444445
+    },
+    {
+     "Lat": 48.3309030555556,
+     "Lng": 9.93856694444444
+    },
+    {
+     "Lat": 48.3314541666667,
+     "Lng": 9.93510361111111
+    },
+    {
+     "Lat": 48.33191333333329,
+     "Lng": 9.93381
+    },
+    {
+     "Lat": 48.3341719444444,
+     "Lng": 9.9348925
+    },
+    {
+     "Lat": 48.33488978099459,
+     "Lng": 9.936648291070112
+    },
+    {
+     "Lat": 48.3368491666667,
+     "Lng": 9.93636805555556
+    },
+    {
+     "Lat": 48.338531389,
+     "Lng": 9.939108333
+    },
+    {
+     "Lat": 48.340741667,
+     "Lng": 9.940226667
+    },
+    {
+     "Lat": 48.343030278,
+     "Lng": 9.941443889
+    },
+    {
+     "Lat": 48.343196111,
+     "Lng": 9.9416075
+    },
+    {
+     "Lat": 48.345372222,
+     "Lng": 9.943115278
+    },
+    {
+     "Lat": 48.346963611,
+     "Lng": 9.945199167
+    },
+    {
+     "Lat": 48.3482675,
+     "Lng": 9.947995278
+    },
+    {
+     "Lat": 48.349760278,
+     "Lng": 9.950914444
+    },
+    {
+     "Lat": 48.350105833,
+     "Lng": 9.951803611
+    },
+    {
+     "Lat": 48.351273889,
+     "Lng": 9.954505
+    },
+    {
+     "Lat": 48.353378611,
+     "Lng": 9.956576389
+    },
+    {
+     "Lat": 48.354429444,
+     "Lng": 9.957669444
+    },
+    {
+     "Lat": 48.356538056,
+     "Lng": 9.959701944
+    },
+    {
+     "Lat": 48.358507778,
+     "Lng": 9.961817778
+    },
+    {
+     "Lat": 48.360684722,
+     "Lng": 9.963585556
+    },
+    {
+     "Lat": 48.3619375,
+     "Lng": 9.962799167
+    },
+    {
+     "Lat": 48.36362472222221,
+     "Lng": 9.96177444444444
+    },
+    {
+     "Lat": 48.3652769444444,
+     "Lng": 9.96079388888889
+    },
+    {
+     "Lat": 48.3675011111111,
+     "Lng": 9.95939361111111
+    },
+    {
+     "Lat": 48.3697136111111,
+     "Lng": 9.9581025
+    },
+    {
+     "Lat": 48.3718169444444,
+     "Lng": 9.95652055555556
+    },
+    {
+     "Lat": 48.3734402777778,
+     "Lng": 9.95439777777778
+    },
+    {
+     "Lat": 48.37509,
+     "Lng": 9.95573083333333
+    },
+    {
+     "Lat": 48.3763652777778,
+     "Lng": 9.95864638888889
+    },
+    {
+     "Lat": 48.3778586111111,
+     "Lng": 9.96167027777778
+    },
+    {
+     "Lat": 48.3798527777778,
+     "Lng": 9.96564861111111
+    },
+    {
+     "Lat": 48.3810619444444,
+     "Lng": 9.96822722222222
+    },
+    {
+     "Lat": 48.3820569444444,
+     "Lng": 9.9705475
+    },
+    {
+     "Lat": 48.38293500000001,
+     "Lng": 9.9734075
+    },
+    {
+     "Lat": 48.384095,
+     "Lng": 9.97588555555556
+    },
+    {
+     "Lat": 48.3860338888889,
+     "Lng": 9.97769138888889
+    },
+    {
+     "Lat": 48.38799,
+     "Lng": 9.97817055555555
+    },
+    {
+     "Lat": 48.389401389,
+     "Lng": 9.97857
+    },
+    {
+     "Lat": 48.391618056,
+     "Lng": 9.979738333
+    },
+    {
+     "Lat": 48.394050278,
+     "Lng": 9.980492222
+    },
+    {
+     "Lat": 48.394715,
+     "Lng": 9.981193611
+    }
+   ]
+  }
+ }
+}
