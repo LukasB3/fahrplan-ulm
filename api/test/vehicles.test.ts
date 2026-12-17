@@ -152,6 +152,25 @@ describe('the way a vehicle takes, as recorded', () => {
     expect(Math.max(...guessed.map((index) => metres(track[index]!, track[index + 1]!)))).toBeLessThan(600)
   })
 
+  it("stays in SWU's order where another would leave more to guess", async () => {
+    // Bus 920 of line 14 on 2026-12-17, as its trip began: for a minute the way had no piece from
+    // Maybachstraße to Steinbeisstraße, a hole of 925 metres, and the piece after the next hole
+    // begins nearer, 629 metres from Maybachstraße. Put in a row by nearness alone, the way left
+    // out Steinbeisstraße and Liststraße and went back for them from the last stop but one,
+    // 1.5 kilometres there and 1.6 back. Not recorded in that minute: this is SWU's answer two
+    // minutes later with that piece taken out, thinned to a point every 280 metres.
+    const { track, guessed } = await swuVehicleWay(swu(() => Promise.resolve(fixture('swu-map-way-hole'))).getJson, 920)
+    const at = (point: [number, number]) => track.findIndex(([lat, lon]) => lat === point[0] && lon === point[1])
+    // Maybachstraße, then Steinbeisstraße and Liststraße, then the S-Bahn stop.
+    expect(at([48.3686, 9.95336])).toBe(at([48.36154, 9.94674]) + 1)
+    expect(at([48.36646, 9.94253])).toBe(at([48.36967, 9.94904]) + 1)
+    // From Kloster Wiblingen to Kuhberg Schulzentrum.
+    expect(track[0]).toEqual([48.3602, 9.9886])
+    expect(track.at(-1)).toEqual([48.38382, 9.95493])
+    const metres = ([lat, lon]: [number, number], [toLat, toLon]: [number, number]) => Math.hypot((toLat - lat) * 111_195, (toLon - lon) * 111_195 * Math.cos((lat * Math.PI) / 180))
+    expect(guessed.map((index) => Math.round(metres(track[index]!, track[index + 1]!)))).toEqual([540, 925, 599, 265])
+  })
+
   it("is the public API's track where the map has none", async () => {
     const { getJson, asked } = swu(
       () => Promise.resolve(noWayOnMap),

@@ -1,0 +1,497 @@
+{
+ "Pattern": {
+  "State": "ok",
+  "Type": "Vehicle",
+  "Pattern": "CarriageWay",
+  "VehicleNumber": 920,
+  "RouteName": "14",
+  "RouteNumber": 14,
+  "RouteColor": "rgb(0,173,239)",
+  "StopPoints": {
+   "Data": [
+    {
+     "StopName": "Kloster Wiblingen",
+     "StopNumber": 1600,
+     "StopPointName": "Kloster Wiblingen Steig A",
+     "StopPointNumber": "de:08421:1600:0:3",
+     "PlatformName": "A",
+     "PlatformNumber": "03",
+     "PlatformLatitude": 48.36020111111111,
+     "PlatformLongitude": 9.988595,
+     "PlatformBearing": 335
+    },
+    {
+     "StopName": "Oberer Wirt",
+     "StopNumber": 1601,
+     "StopPointName": "Oberer Wirt Steig B",
+     "StopPointNumber": "de:08421:1601:0:1",
+     "PlatformName": "B",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.355826666666665,
+     "PlatformLongitude": 9.985469722222222,
+     "PlatformBearing": 217
+    },
+    {
+     "StopName": "Friedhof Wiblingen",
+     "StopNumber": 1602,
+     "StopPointName": "Friedhof Wiblingen Steig A",
+     "StopPointNumber": "de:08421:1602:0:A",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.35401805555556,
+     "PlatformLongitude": 9.983123888888889,
+     "PlatformBearing": 227
+    },
+    {
+     "StopName": "St.-Gallener-Straße",
+     "StopNumber": 1631,
+     "StopPointName": "St.-Gallener-Straße Steig A",
+     "StopPointNumber": "de:08421:1631:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.35016,
+     "PlatformLongitude": 9.97868,
+     "PlatformBearing": 198
+    },
+    {
+     "StopName": "Kemptener Straße",
+     "StopNumber": 1632,
+     "StopPointName": "Kemptener Straße Steig A",
+     "StopPointNumber": "de:08421:1632:1:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.34650472222222,
+     "PlatformLongitude": 9.9729475,
+     "PlatformBearing": 270
+    },
+    {
+     "StopName": "Saulgauer Straße",
+     "StopNumber": 1633,
+     "StopPointName": "Saulgauer Straße Steig A",
+     "StopPointNumber": "de:08421:1633:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.34822,
+     "PlatformLongitude": 9.96837,
+     "PlatformBearing": 3
+    },
+    {
+     "StopName": "Tannenplatz Zentrum",
+     "StopNumber": 1634,
+     "StopPointName": "Tannenplatz Zentrum Steig A",
+     "StopPointNumber": "de:08421:1634:1:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.35102305555556,
+     "PlatformLongitude": 9.973074722222222,
+     "PlatformBearing": 2
+    },
+    {
+     "StopName": "Reutlinger Straße",
+     "StopNumber": 1635,
+     "StopPointName": "Reutlinger Straße Steig A",
+     "StopPointNumber": "de:08421:1635:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.35455,
+     "PlatformLongitude": 9.97011388888889,
+     "PlatformBearing": 328
+    },
+    {
+     "StopName": "Kastbrücke",
+     "StopNumber": 1590,
+     "StopPointName": "Kastbrücke Steig A",
+     "StopPointNumber": "de:08421:1590:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.36195638888889,
+     "PlatformLongitude": 9.962871388888889,
+     "PlatformBearing": 339
+    },
+    {
+     "StopName": "Lichternsee",
+     "StopNumber": 1595,
+     "StopPointName": "Lichternsee Steig B",
+     "StopPointNumber": "de:08421:1594:0:1",
+     "PlatformName": "B",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.358516944444446,
+     "PlatformLongitude": 9.950693055555556,
+     "PlatformBearing": 222
+    },
+    {
+     "StopName": "Hans-Lorenser-Straße",
+     "StopNumber": 1540,
+     "StopPointName": "Hans-Lorenser-Straße Steig B",
+     "StopPointNumber": "de:08421:1555:0:1",
+     "PlatformName": "B",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.35622305555555,
+     "PlatformLongitude": 9.94501611111111,
+     "PlatformBearing": 311
+    },
+    {
+     "StopName": "Dornierstraße",
+     "StopNumber": 1505,
+     "StopPointName": "Dornierstraße Steig A",
+     "StopPointNumber": "de:08421:1505:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.35838888888889,
+     "PlatformLongitude": 9.942566944444444,
+     "PlatformBearing": 40
+    },
+    {
+     "StopName": "Maybachstraße",
+     "StopNumber": 1504,
+     "StopPointName": "Maybachstraße Steig A",
+     "StopPointNumber": "de:08421:1504:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.361514166666666,
+     "PlatformLongitude": 9.94677861111111,
+     "PlatformBearing": 47
+    },
+    {
+     "StopName": "Daimlerstraße",
+     "StopNumber": 1502,
+     "StopPointName": "Daimlerstraße Steig A",
+     "StopPointNumber": "de:08421:1502:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.3671175,
+     "PlatformLongitude": 9.952981944444444,
+     "PlatformBearing": 11
+    },
+    {
+     "StopName": "Heuweg",
+     "StopNumber": 1503,
+     "StopPointName": "Heuweg Steig A",
+     "StopPointNumber": "de:08421:1503:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.364581666666666,
+     "PlatformLongitude": 9.952010277777777,
+     "PlatformBearing": 22
+    },
+    {
+     "StopName": "Steinbeisstraße",
+     "StopNumber": 1500,
+     "StopPointName": "Steinbeisstraße Steig A",
+     "StopPointNumber": "de:08421:1500:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.36859777777778,
+     "PlatformLongitude": 9.95339,
+     "PlatformBearing": 13
+    },
+    {
+     "StopName": "Liststraße",
+     "StopNumber": 1501,
+     "StopPointName": "Liststraße Steig A",
+     "StopPointNumber": "de:08421:1501:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.369688333333336,
+     "PlatformLongitude": 9.949109444444444,
+     "PlatformBearing": 292
+    },
+    {
+     "StopName": "S-Bahnhalt Ulm-Donautal",
+     "StopNumber": 1404,
+     "StopPointName": "S-Bahnhalt Ulm-Donautal Steig E",
+     "StopPointNumber": "de:08421:1404:0:E",
+     "PlatformName": "E",
+     "PlatformNumber": "05",
+     "PlatformLatitude": 48.36600194444444,
+     "PlatformLongitude": 9.941658055555555,
+     "PlatformBearing": 228
+    },
+    {
+     "StopName": "S-Bahnhalt Ulm-Donautal",
+     "StopNumber": 1404,
+     "StopPointName": "S-Bahnhalt Ulm-Donautal Steig C",
+     "StopPointNumber": "de:08421:1404:0:1",
+     "PlatformName": "C",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.36712388888889,
+     "PlatformLongitude": 9.93983388888889,
+     "PlatformBearing": 330
+    },
+    {
+     "StopName": "Rathausstraße",
+     "StopNumber": 1400,
+     "StopPointName": "Rathausstraße Steig A",
+     "StopPointNumber": "de:08421:1400:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.37192,
+     "PlatformLongitude": 9.936375555555555,
+     "PlatformBearing": 82
+    },
+    {
+     "StopName": "Eisenbahnstraße",
+     "StopNumber": 1403,
+     "StopPointName": "Eisenbahnstraße Steig A",
+     "StopPointNumber": "de:08421:1403:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.37041611111111,
+     "PlatformLongitude": 9.937003333333333,
+     "PlatformBearing": 335
+    },
+    {
+     "StopName": "Häberlinweg",
+     "StopNumber": 1401,
+     "StopPointName": "Häberlinweg Steig A",
+     "StopPointNumber": "de:08421:1401:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.37309611111111,
+     "PlatformLongitude": 9.941073055555556,
+     "PlatformBearing": 67
+    },
+    {
+     "StopName": "Lindenhöhe",
+     "StopNumber": 1396,
+     "StopPointName": "Lindenhöhe Steig A",
+     "StopPointNumber": "de:08421:1396:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.37678694444445,
+     "PlatformLongitude": 9.947291111111111,
+     "PlatformBearing": 46
+    },
+    {
+     "StopName": "Barbaralinde",
+     "StopNumber": 1395,
+     "StopPointName": "Barbaralinde Steig A",
+     "StopPointNumber": "de:08421:1395:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.3793,
+     "PlatformLongitude": 9.95047,
+     "PlatformBearing": 40
+    },
+    {
+     "StopName": "Oberer Kuhberg",
+     "StopNumber": 1391,
+     "StopPointName": "Oberer Kuhberg Steig A",
+     "StopPointNumber": "de:08421:1391:0:3",
+     "PlatformName": "A",
+     "PlatformNumber": "03",
+     "PlatformLatitude": 48.381793333333334,
+     "PlatformLongitude": 9.953038888888889,
+     "PlatformBearing": 1
+    },
+    {
+     "StopName": "Kuhberg Schulzentrum",
+     "StopNumber": 1390,
+     "StopPointName": "Kuhberg Schulzentrum Steig C",
+     "StopPointNumber": "de:08421:1390:1:F",
+     "PlatformName": "C",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.38382,
+     "PlatformLongitude": 9.95493,
+     "PlatformBearing": 91
+    }
+   ]
+  },
+  "Lane": {
+   "Data": [
+    {
+     "Lat": 48.355801667,
+     "Lng": 9.985516389
+    },
+    {
+     "Lat": 48.354004167,
+     "Lng": 9.983161944
+    },
+    {
+     "Lat": 48.352363333,
+     "Lng": 9.98038
+    },
+    {
+     "Lat": 48.350151667,
+     "Lng": 9.978732222
+    },
+    {
+     "Lat": 48.347816667,
+     "Lng": 9.977952778
+    },
+    {
+     "Lat": 48.3465075,
+     "Lng": 9.974795556
+    },
+    {
+     "Lat": 48.346483889,
+     "Lng": 9.972946944
+    },
+    {
+     "Lat": 48.346739167,
+     "Lng": 9.969212222
+    },
+    {
+     "Lat": 48.348221111,
+     "Lng": 9.968325833
+    },
+    {
+     "Lat": 48.349643889,
+     "Lng": 9.971376944
+    },
+    {
+     "Lat": 48.351025833,
+     "Lng": 9.972971389
+    },
+    {
+     "Lat": 48.353277778,
+     "Lng": 9.972007222
+    },
+    {
+     "Lat": 48.354532222,
+     "Lng": 9.970062778
+    },
+    {
+     "Lat": 48.357023611,
+     "Lng": 9.970073333
+    },
+    {
+     "Lat": 48.35795,
+     "Lng": 9.967016389
+    },
+    {
+     "Lat": 48.359589167,
+     "Lng": 9.964485556
+    },
+    {
+     "Lat": 48.361854167,
+     "Lng": 9.962847778
+    },
+    {
+     "Lat": 48.3619375,
+     "Lng": 9.962799167
+    },
+    {
+     "Lat": 48.3619777777778,
+     "Lng": 9.95925833333333
+    },
+    {
+     "Lat": 48.36136944444441,
+     "Lng": 9.95599527777778
+    },
+    {
+     "Lat": 48.3602502777778,
+     "Lng": 9.95300972222222
+    },
+    {
+     "Lat": 48.3584866666667,
+     "Lng": 9.95074361111111
+    },
+    {
+     "Lat": 48.3568597222222,
+     "Lng": 9.94857083333333
+    },
+    {
+     "Lat": 48.3561130555556,
+     "Lng": 9.94506277777778
+    },
+    {
+     "Lat": 48.3562033333333,
+     "Lng": 9.94490333333333
+    },
+    {
+     "Lat": 48.3578683333333,
+     "Lng": 9.9421275
+    },
+    {
+     "Lat": 48.3584194444444,
+     "Lng": 9.94251416666667
+    },
+    {
+     "Lat": 48.35969888888891,
+     "Lng": 9.944195
+    },
+    {
+     "Lat": 48.3615416666667,
+     "Lng": 9.94674138888889
+    },
+    {
+     "Lat": 48.368601389,
+     "Lng": 9.953360833
+    },
+    {
+     "Lat": 48.369298056,
+     "Lng": 9.951320833
+    },
+    {
+     "Lat": 48.369674444,
+     "Lng": 9.949043889
+    },
+    {
+     "Lat": 48.369674444,
+     "Lng": 9.949043889
+    },
+    {
+     "Lat": 48.3664622222222,
+     "Lng": 9.94253194444445
+    },
+    {
+     "Lat": 48.36586073940938,
+     "Lng": 9.941449065908577
+    },
+    {
+     "Lat": 48.3671019444445,
+     "Lng": 9.93977972222222
+    },
+    {
+     "Lat": 48.36911222222221,
+     "Lng": 9.93797472222222
+    },
+    {
+     "Lat": 48.3703944444444,
+     "Lng": 9.93693916666667
+    },
+    {
+     "Lat": 48.371899167,
+     "Lng": 9.936381667
+    },
+    {
+     "Lat": 48.372730833,
+     "Lng": 9.939206944
+    },
+    {
+     "Lat": 48.373100278,
+     "Lng": 9.941069722
+    },
+    {
+     "Lat": 48.374297222,
+     "Lng": 9.94412
+    },
+    {
+     "Lat": 48.376167778,
+     "Lng": 9.946503889
+    },
+    {
+     "Lat": 48.376841667,
+     "Lng": 9.947356944
+    },
+    {
+     "Lat": 48.378730833,
+     "Lng": 9.949689444
+    },
+    {
+     "Lat": 48.379315278,
+     "Lng": 9.950449167
+    },
+    {
+     "Lat": 48.381086667,
+     "Lng": 9.953043889
+    },
+    {
+     "Lat": 48.381792778,
+     "Lng": 9.953050278
+    }
+   ]
+  }
+ }
+}

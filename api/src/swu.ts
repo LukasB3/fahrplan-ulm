@@ -304,11 +304,23 @@ const inTripOrder = (way: Spot[], stops: Spot[]): Spot[] => {
   return ordered
 }
 
+// The metres of a way that are a guess.
+const guessedMetres = (way: Step[]) => way.reduce((metres, step, index) => (index > 0 && step.guessed ? metres + metresBetween(way[index - 1]!, step) : metres), 0)
+
+// The row is not always the better order. Where a hole is wider than the distance to the piece
+// after the next hole, the row goes on with that piece and hangs the one it left out on the end:
+// a bus of line 14 was drawn 1.5 kilometres back from its last stop but one and 1.6 kilometres
+// forth again, while SWU's order was right and had a hole of 925 metres (2026-12-17, for a minute
+// as the trip began). So both orders are finished, and the one with less to guess is the way.
+// SWU's where they are level.
 const mapWay = async (getJson: GetJson, vehicle: number): Promise<{ way: Step[]; stops: TripWay['stops'] }> => {
   const { Lane, StopPoints } = wayOnMap.parse(await getJson(`${MAP_WAY}?VehicleNumber=${vehicle}&Pattern=CarriageWay`)).Pattern
   const way = valid(Lane?.Data, wayPoint)
   const stops = valid(StopPoints?.Data, stopOnWay)
-  return { way: way.length > 1 ? withEnds(steps(inTripOrder(way, stops)), stops) : [], stops }
+  if (way.length < 2) return { way: [], stops }
+  const asListed = withEnds(steps(way), stops)
+  const inARow = withEnds(steps(inTripOrder(way, stops)), stops)
+  return { way: guessedMetres(inARow) < guessedMetres(asListed) ? inARow : asListed, stops }
 }
 
 const publicTrack = async (getJson: GetJson, vehicle: number): Promise<Step[]> =>
