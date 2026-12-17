@@ -131,7 +131,11 @@ export type VehicleTrip = {
   mode: Mode
   destination: string
   stops: { name: string; code: string; planned: Iso; expected: Iso | null }[]
+  // The way of the whole trip, from its first stop to its last. Empty when it is not known.
   track: [lat: number, lon: number][]
+  // Where the way is a guess: SWU names none there, and `track` goes straight from one point to
+  // the next. Each number is the place in `track` of the point such a piece begins at.
+  guessed: number[]
 }
 
 // A notice about a disruption, a diversion or stops that are not served.

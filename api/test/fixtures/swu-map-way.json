@@ -1,0 +1,129 @@
+{
+ "Pattern": {
+  "State": "ok",
+  "Type": "Vehicle",
+  "Pattern": "CarriageWay",
+  "VehicleNumber": 45,
+  "RouteName": "1",
+  "RouteNumber": 1,
+  "RouteColor": "rgb(237,27,36)",
+  "StopPoints": {
+   "Data": [
+    {
+     "StopName": "Söflingen",
+     "StopNumber": 1300,
+     "StopPointName": "Söflingen Steig A",
+     "StopPointNumber": "de:08421:1300:1:11",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.39485,
+     "PlatformLongitude": 9.95501,
+     "PlatformBearing": 241
+    },
+    {
+     "StopName": "Sonnenstraße",
+     "StopNumber": 1310,
+     "StopPointName": "Sonnenstraße Steig B",
+     "StopPointNumber": "de:08421:1310:0:11",
+     "PlatformName": "B",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.39456611111111,
+     "PlatformLongitude": 9.957773611111111,
+     "PlatformBearing": 86
+    },
+    {
+     "StopName": "Königstraße",
+     "StopNumber": 1311,
+     "StopPointName": "Königstraße Steig A",
+     "StopPointNumber": "de:08421:1311:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.394460555555554,
+     "PlatformLongitude": 9.961230833333333,
+     "PlatformBearing": 99
+    },
+    {
+     "StopName": "Thüringenweg",
+     "StopNumber": 1073,
+     "StopPointName": "Thüringenweg Steig B",
+     "StopPointNumber": "de:08421:1073:0:11",
+     "PlatformName": "B",
+     "PlatformNumber": "03",
+     "PlatformLatitude": 48.43322,
+     "PlatformLongitude": 10.01961,
+     "PlatformBearing": 63
+    },
+    {
+     "StopName": "Mecklenburgweg",
+     "StopNumber": 1072,
+     "StopPointName": "Mecklenburgweg Steig B",
+     "StopPointNumber": "de:08421:1072:0:11",
+     "PlatformName": "B",
+     "PlatformNumber": "03",
+     "PlatformLatitude": 48.43444,
+     "PlatformLongitude": 10.02387,
+     "PlatformBearing": 73
+    },
+    {
+     "StopName": "Ostpreußenweg",
+     "StopNumber": 1070,
+     "StopPointName": "Ostpreußenweg Steig A",
+     "StopPointNumber": "de:08421:1070:0:11",
+     "PlatformName": "A",
+     "PlatformNumber": "03",
+     "PlatformLatitude": 48.434353055555555,
+     "PlatformLongitude": 10.0304175,
+     "PlatformBearing": 295
+    }
+   ]
+  },
+  "Lane": {
+   "Data": [
+    {
+     "Lat": 48.394602778,
+     "Lng": 9.957768333
+    },
+    {
+     "Lat": 48.394611667,
+     "Lng": 9.957890833
+    },
+    {
+     "Lat": 48.394625556,
+     "Lng": 9.958238889
+    },
+    {
+     "Lat": 48.394621944,
+     "Lng": 9.959683333
+    },
+    {
+     "Lat": 48.394455,
+     "Lng": 9.961229444
+    },
+    {
+     "Lat": 48.394455,
+     "Lng": 9.961229444
+    },
+    {
+     "Lat": 48.433083056,
+     "Lng": 10.019195833
+    },
+    {
+     "Lat": 48.433221111,
+     "Lng": 10.019608889
+    },
+    {
+     "Lat": 48.433484444,
+     "Lng": 10.020380833
+    },
+    {
+     "Lat": 48.433891667,
+     "Lng": 10.0216875
+    },
+    {
+     "Lat": 48.434436667,
+     "Lng": 10.023871389
+    }
+   ]
+  }
+ }
+}
