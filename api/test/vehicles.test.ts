@@ -135,6 +135,23 @@ describe('the way a vehicle takes, as recorded', () => {
     expect(await swuVehicleWay(swu(() => Promise.resolve(recorded)).getJson, 45)).toMatchObject({ track: { length: 10 }, guessed: [4] })
   })
 
+  it('is put in the order the vehicle drives it, where SWU lists its pieces in another', async () => {
+    // Recorded on bus 171 of line 11 on 2026-12-17, which left out Einsingen and Eggingen: the two
+    // pieces of the short cut come first in SWU's list, before the way from Ehinger Tor. Thinned
+    // to a point every 280 metres.
+    const { track, guessed } = await swuVehicleWay(swu(() => Promise.resolve(fixture('swu-map-way-pieces'))).getJson, 171)
+    // From ZOB and back to it.
+    expect(track[0]).toEqual([48.39759, 9.98366])
+    expect(track.at(-1)).toEqual([48.39759, 9.98366])
+    // The short cut follows the stop before it, Bahnübergang Einsingen, and leads to Panoramastraße.
+    expect(track.slice(29, 31)).toEqual([[48.35264, 9.91549], [48.35256, 9.91063]])
+    expect(track.slice(49, 51)).toEqual([[48.37645, 9.89147], [48.37754, 9.89655]])
+    // What is left to guess are SWU's holes, none longer than 600 metres. In SWU's order three of them were three to eight kilometres.
+    expect(guessed).toEqual([0, 10, 23, 29, 32, 49, 79])
+    const metres = ([lat, lon]: [number, number], [toLat, toLon]: [number, number]) => Math.hypot((toLat - lat) * 111_195, (toLon - lon) * 111_195 * Math.cos((lat * Math.PI) / 180))
+    expect(Math.max(...guessed.map((index) => metres(track[index]!, track[index + 1]!)))).toBeLessThan(600)
+  })
+
   it("is the public API's track where the map has none", async () => {
     const { getJson, asked } = swu(
       () => Promise.resolve(noWayOnMap),

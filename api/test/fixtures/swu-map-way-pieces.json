@@ -1,0 +1,566 @@
+{
+ "Pattern": {
+  "State": "ok",
+  "Type": "Vehicle",
+  "Pattern": "CarriageWay",
+  "VehicleNumber": 171,
+  "RouteName": "11",
+  "RouteNumber": 11,
+  "RouteColor": "rgb(0,93,163)",
+  "StopPoints": {
+   "Data": [
+    {
+     "StopName": "ZOB",
+     "StopNumber": 1000,
+     "StopPointName": "ZOB Steig D",
+     "StopPointNumber": "de:08421:1000:0:D1",
+     "PlatformName": "D",
+     "PlatformNumber": "04",
+     "PlatformLatitude": 48.39758888888889,
+     "PlatformLongitude": 9.98365888888889,
+     "PlatformBearing": 183
+    },
+    {
+     "StopName": "Ehinger Tor",
+     "StopNumber": 1350,
+     "StopPointName": "Ehinger Tor Steig E",
+     "StopPointNumber": "de:08421:1350:1:E_Bau",
+     "PlatformName": "E",
+     "PlatformNumber": "04",
+     "PlatformLatitude": 48.39478388888889,
+     "PlatformLongitude": 9.98034,
+     "PlatformBearing": 225
+    },
+    {
+     "StopName": "Haßlerstraße",
+     "StopNumber": 1359,
+     "StopPointName": "Haßlerstraße Steig B",
+     "StopPointNumber": "de:08421:1359:0:4",
+     "PlatformName": "B",
+     "PlatformNumber": "04",
+     "PlatformLatitude": 48.38845944444444,
+     "PlatformLongitude": 9.978067222222222,
+     "PlatformBearing": 184
+    },
+    {
+     "StopName": "Hans-Reyhing-Weg",
+     "StopNumber": 1528,
+     "StopPointName": "Hans-Reyhing-Weg Steig B",
+     "StopPointNumber": "de:08421:1528:0:2",
+     "PlatformName": "B",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.375081944444446,
+     "PlatformLongitude": 9.95533111111111,
+     "PlatformBearing": 250
+    },
+    {
+     "StopName": "S-Bahnhalt Ulm-Donautal",
+     "StopNumber": 1404,
+     "StopPointName": "S-Bahnhalt Ulm-Donautal Steig D",
+     "StopPointNumber": "de:08421:1404:0:3",
+     "PlatformName": "D",
+     "PlatformNumber": "04",
+     "PlatformLatitude": 48.367195,
+     "PlatformLongitude": 9.941108055555556,
+     "PlatformBearing": 234
+    },
+    {
+     "StopName": "Bahnübergang Einsingen",
+     "StopNumber": 1411,
+     "StopPointName": "Bahnübergang Einsingen Steig C",
+     "StopPointNumber": "de:08421:1411:0:3",
+     "PlatformName": "C",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.35268611111111,
+     "PlatformLongitude": 9.91559111111111,
+     "PlatformBearing": 274
+    },
+    {
+     "StopName": "Panoramastraße",
+     "StopNumber": 1432,
+     "StopPointName": "Panoramastraße Steig A",
+     "StopPointNumber": "de:08421:1432:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.37755722222222,
+     "PlatformLongitude": 9.896643611111111,
+     "PlatformBearing": 343
+    },
+    {
+     "StopName": "Waldstraße",
+     "StopNumber": 1433,
+     "StopPointName": "Waldstraße Steig A",
+     "StopPointNumber": "de:08421:1433:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.38184888888889,
+     "PlatformLongitude": 9.897411111111111,
+     "PlatformBearing": 79
+    },
+    {
+     "StopName": "Kirche Harthausen",
+     "StopNumber": 1451,
+     "StopPointName": "Kirche Harthausen Steig A",
+     "StopPointNumber": "de:08421:1451:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.39069694444444,
+     "PlatformLongitude": 9.914215,
+     "PlatformBearing": 60
+    },
+    {
+     "StopName": "Harthauser Straße",
+     "StopNumber": 1453,
+     "StopPointName": "Harthauser Straße Steig A",
+     "StopPointNumber": "de:08421:1453:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.397,
+     "PlatformLongitude": 9.932498055555556,
+     "PlatformBearing": 87
+    },
+    {
+     "StopName": "Franz-Wiedemeier-Straße",
+     "StopNumber": 1346,
+     "StopPointName": "Franz-Wiedemeier-Straße Steig A",
+     "StopPointNumber": "de:08421:1346:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.398960833333334,
+     "PlatformLongitude": 9.93681638888889,
+     "PlatformBearing": 82
+    },
+    {
+     "StopName": "Sportzentrum TSG",
+     "StopNumber": 1343,
+     "StopPointName": "Sportzentrum TSG Steig A",
+     "StopPointNumber": "de:08421:1343:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.39783111111111,
+     "PlatformLongitude": 9.944631388888888,
+     "PlatformBearing": 114
+    },
+    {
+     "StopName": "Fünf-Bäume-Weg",
+     "StopNumber": 1345,
+     "StopPointName": "Fünf-Bäume-Weg Steig A",
+     "StopPointNumber": "de:08421:1345:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.39640888888889,
+     "PlatformLongitude": 9.9488075,
+     "PlatformBearing": 122
+    },
+    {
+     "StopName": "Torstraße",
+     "StopNumber": 1333,
+     "StopPointName": "Torstraße Steig A",
+     "StopPointNumber": "de:08421:1333:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.39515611111111,
+     "PlatformLongitude": 9.95187,
+     "PlatformBearing": 82
+    },
+    {
+     "StopName": "Sonnenstraße",
+     "StopNumber": 1310,
+     "StopPointName": "Sonnenstraße Steig B",
+     "StopPointNumber": "de:08421:1310:0:11",
+     "PlatformName": "B",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.39456611111111,
+     "PlatformLongitude": 9.957773611111111,
+     "PlatformBearing": 86
+    },
+    {
+     "StopName": "Königstraße",
+     "StopNumber": 1311,
+     "StopPointName": "Königstraße Steig A",
+     "StopPointNumber": "de:08421:1311:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.394460555555554,
+     "PlatformLongitude": 9.961230833333333,
+     "PlatformBearing": 99
+    },
+    {
+     "StopName": "Magirusstraße",
+     "StopNumber": 1353,
+     "StopPointName": "Magirusstraße Steig A",
+     "StopPointNumber": "de:08421:1353:0:1",
+     "PlatformName": "A",
+     "PlatformNumber": "01",
+     "PlatformLatitude": 48.39441,
+     "PlatformLongitude": 9.96387,
+     "PlatformBearing": 90
+    },
+    {
+     "StopName": "Theodor-Heuss-Platz",
+     "StopNumber": 1352,
+     "StopPointName": "Theodor-Heuss-Platz Steig A",
+     "StopPointNumber": "de:08421:1352:0:4",
+     "PlatformName": "A",
+     "PlatformNumber": "04",
+     "PlatformLatitude": 48.39465888888889,
+     "PlatformLongitude": 9.967833888888888,
+     "PlatformBearing": 70
+    },
+    {
+     "StopName": "St.-Elisabeth-Kirche",
+     "StopNumber": 1362,
+     "StopPointName": "St.-Elisabeth-Kirche Steig A",
+     "StopPointNumber": "de:08421:1362:0:2",
+     "PlatformName": "A",
+     "PlatformNumber": "02",
+     "PlatformLatitude": 48.39563805555556,
+     "PlatformLongitude": 9.973486944444444,
+     "PlatformBearing": 78
+    },
+    {
+     "StopName": "Ehinger Tor",
+     "StopNumber": 1350,
+     "StopPointName": "Ehinger Tor Steig B",
+     "StopPointNumber": "de:08421:1350:1:B",
+     "PlatformName": "B",
+     "PlatformNumber": "03",
+     "PlatformLatitude": 48.39471,
+     "PlatformLongitude": 9.98121,
+     "PlatformBearing": 21
+    },
+    {
+     "StopName": "ZOB",
+     "StopNumber": 1000,
+     "StopPointName": "ZOB Steig D",
+     "StopPointNumber": "de:08421:1000:0:D2",
+     "PlatformName": "D",
+     "PlatformNumber": "17",
+     "PlatformLatitude": 48.39758888888889,
+     "PlatformLongitude": 9.98365888888889,
+     "PlatformBearing": 183
+    }
+   ]
+  },
+  "Lane": {
+   "Data": [
+    {
+     "Lat": 48.352815278,
+     "Lng": 9.900167778
+    },
+    {
+     "Lat": 48.352963889,
+     "Lng": 9.896659167
+    },
+    {
+     "Lat": 48.355031667,
+     "Lng": 9.894540278
+    },
+    {
+     "Lat": 48.357095,
+     "Lng": 9.892445833
+    },
+    {
+     "Lat": 48.358475278,
+     "Lng": 9.889583611
+    },
+    {
+     "Lat": 48.360083333,
+     "Lng": 9.886910278
+    },
+    {
+     "Lat": 48.360409167,
+     "Lng": 9.883174444
+    },
+    {
+     "Lat": 48.361184722,
+     "Lng": 9.879571667
+    },
+    {
+     "Lat": 48.363568889,
+     "Lng": 9.878927778
+    },
+    {
+     "Lat": 48.365195278,
+     "Lng": 9.878765278
+    },
+    {
+     "Lat": 48.367198056,
+     "Lng": 9.879449167
+    },
+    {
+     "Lat": 48.369408333,
+     "Lng": 9.880238889
+    },
+    {
+     "Lat": 48.371321389,
+     "Lng": 9.881741389
+    },
+    {
+     "Lat": 48.373487778,
+     "Lng": 9.883297222
+    },
+    {
+     "Lat": 48.375090556,
+     "Lng": 9.885600833
+    },
+    {
+     "Lat": 48.376042778,
+     "Lng": 9.888952778
+    },
+    {
+     "Lat": 48.376451389,
+     "Lng": 9.891465278
+    },
+    {
+     "Lat": 48.3525608333333,
+     "Lng": 9.91062527777778
+    },
+    {
+     "Lat": 48.352465,
+     "Lng": 9.90689916666667
+    },
+    {
+     "Lat": 48.3525394444444,
+     "Lng": 9.90539472222222
+    },
+    {
+     "Lat": 48.394774722,
+     "Lng": 9.980826389
+    },
+    {
+     "Lat": 48.392393056,
+     "Lng": 9.980192778
+    },
+    {
+     "Lat": 48.390325278,
+     "Lng": 9.97885
+    },
+    {
+     "Lat": 48.3880102777778,
+     "Lng": 9.97804277777778
+    },
+    {
+     "Lat": 48.3856333333333,
+     "Lng": 9.97740694444444
+    },
+    {
+     "Lat": 48.3839175,
+     "Lng": 9.97541805555556
+    },
+    {
+     "Lat": 48.3827530555556,
+     "Lng": 9.97274722222222
+    },
+    {
+     "Lat": 48.3817988888889,
+     "Lng": 9.96958861111111
+    },
+    {
+     "Lat": 48.3805977777778,
+     "Lng": 9.96702305555556
+    },
+    {
+     "Lat": 48.37989138888889,
+     "Lng": 9.96554722222222
+    },
+    {
+     "Lat": 48.3779333333333,
+     "Lng": 9.96168
+    },
+    {
+     "Lat": 48.3768608333333,
+     "Lng": 9.95937916666667
+    },
+    {
+     "Lat": 48.3754816666667,
+     "Lng": 9.9568225
+    },
+    {
+     "Lat": 48.37460611111111,
+     "Lng": 9.95369138888889
+    },
+    {
+     "Lat": 48.3732844444444,
+     "Lng": 9.95066583333333
+    },
+    {
+     "Lat": 48.3712802777778,
+     "Lng": 9.94852666666667
+    },
+    {
+     "Lat": 48.3701466666667,
+     "Lng": 9.94677277777778
+    },
+    {
+     "Lat": 48.3685472222222,
+     "Lng": 9.94397027777778
+    },
+    {
+     "Lat": 48.3671086111111,
+     "Lng": 9.94109
+    },
+    {
+     "Lat": 48.3656505555556,
+     "Lng": 9.93808222222222
+    },
+    {
+     "Lat": 48.36496444444439,
+     "Lng": 9.93508583333333
+    },
+    {
+     "Lat": 48.3635008333333,
+     "Lng": 9.93284777777778
+    },
+    {
+     "Lat": 48.36174694444441,
+     "Lng": 9.93057555555555
+    },
+    {
+     "Lat": 48.3584347222222,
+     "Lng": 9.92486277777778
+    },
+    {
+     "Lat": 48.35638916666671,
+     "Lng": 9.92298277777778
+    },
+    {
+     "Lat": 48.3554491666667,
+     "Lng": 9.92210361111111
+    },
+    {
+     "Lat": 48.3537386111111,
+     "Lng": 9.91962472222222
+    },
+    {
+     "Lat": 48.3524322222222,
+     "Lng": 9.91717055555555
+    },
+    {
+     "Lat": 48.3526413888889,
+     "Lng": 9.91548888888889
+    },
+    {
+     "Lat": 48.377536111,
+     "Lng": 9.896548333
+    },
+    {
+     "Lat": 48.379848056,
+     "Lng": 9.895503056
+    },
+    {
+     "Lat": 48.381896389,
+     "Lng": 9.8976175
+    },
+    {
+     "Lat": 48.382693056,
+     "Lng": 9.901181111
+    },
+    {
+     "Lat": 48.383165833,
+     "Lng": 9.904711944
+    },
+    {
+     "Lat": 48.384749444,
+     "Lng": 9.907048333
+    },
+    {
+     "Lat": 48.386318611,
+     "Lng": 9.908687778
+    },
+    {
+     "Lat": 48.387723056,
+     "Lng": 9.911266667
+    },
+    {
+     "Lat": 48.389911944,
+     "Lng": 9.913075556
+    },
+    {
+     "Lat": 48.3913308333333,
+     "Lng": 9.91547916666667
+    },
+    {
+     "Lat": 48.3929722222222,
+     "Lng": 9.91829
+    },
+    {
+     "Lat": 48.39434638888889,
+     "Lng": 9.92116527777778
+    },
+    {
+     "Lat": 48.3951027777778,
+     "Lng": 9.92448277777778
+    },
+    {
+     "Lat": 48.39591444444441,
+     "Lng": 9.92806694444444
+    },
+    {
+     "Lat": 48.3969494444444,
+     "Lng": 9.93114277777778
+    },
+    {
+     "Lat": 48.3972375,
+     "Lng": 9.93473305555556
+    },
+    {
+     "Lat": 48.39807064,
+     "Lng": 9.938153968
+    },
+    {
+     "Lat": 48.398299167,
+     "Lng": 9.941873333
+    },
+    {
+     "Lat": 48.397696111,
+     "Lng": 9.945133611
+    },
+    {
+     "Lat": 48.396652778,
+     "Lng": 9.9482275
+    },
+    {
+     "Lat": 48.395195833,
+     "Lng": 9.951269444
+    },
+    {
+     "Lat": 48.394500278,
+     "Lng": 9.954889444
+    },
+    {
+     "Lat": 48.394634722,
+     "Lng": 9.958467778
+    },
+    {
+     "Lat": 48.394429167,
+     "Lng": 9.961540556
+    },
+    {
+     "Lat": 48.3944125,
+     "Lng": 9.96498527777778
+    },
+    {
+     "Lat": 48.39458740250032,
+     "Lng": 9.968735329907638
+    },
+    {
+     "Lat": 48.39540718086565,
+     "Lng": 9.971841092804738
+    },
+    {
+     "Lat": 48.39398473591886,
+     "Lng": 9.974957876620396
+    },
+    {
+     "Lat": 48.39391381406485,
+     "Lng": 9.978212779734811
+    },
+    {
+     "Lat": 48.39466718005558,
+     "Lng": 9.981189325107252
+    }
+   ]
+  }
+ }
+}
