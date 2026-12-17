@@ -131,6 +131,8 @@ export type VehicleTrip = {
   mode: Mode
   destination: string
   stops: { name: string; code: string; planned: Iso; expected: Iso | null }[]
+  // The stops it reaches after those, for which SWU has no time: as a rule the last stop of the trip.
+  later: { name: string }[]
   // The way of the whole trip, from its first stop to its last. Empty when it is not known.
   track: [lat: number, lon: number][]
   // Where the way is a guess: SWU names none there, and `track` goes straight from one point to

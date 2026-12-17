@@ -508,12 +508,12 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
             <p className={lateBy > 0 ? 'text-late' : 'text-ok'}>{lateBy > 0 ? labels.late.replace('{n}', String(lateBy)) : lateBy < 0 ? labels.early.replace('{n}', String(-lateBy)) : labels.onTime}</p>
             {trip === 'failed' ? (
               <p className="text-label-2">{labels.tripFailed}</p>
-            ) : trip && trip.stops.length === 0 ? (
+            ) : trip && trip.stops.length + trip.later.length === 0 ? (
               <p className="text-label-2">{labels.tripOver}</p>
             ) : (
               <section>
                 <h3 className="pb-1 text-[0.8125rem] font-semibold text-label-2">{labels.nextStops}</h3>
-                <StopTimes stops={trip?.stops} color={lineStyles[vehicle.line]?.color} labels={{ planned: labels.timesPlanned, live: labels.timesLive }} />
+                <StopTimes stops={trip?.stops} later={trip?.later} color={lineStyles[vehicle.line]?.color} labels={{ planned: labels.timesPlanned, live: labels.timesLive }} />
               </section>
             )}
           </div>

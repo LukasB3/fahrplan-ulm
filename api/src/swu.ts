@@ -187,21 +187,31 @@ const passageAnswer = z.object({
 const call = z.object({
   StopName: z.string(),
   StopCode: z.string(),
+  StopNumber: z.number().int().nullish(),
+  StopPointCode: z.string().nullish(),
   ArrivalTimeScheduled: z.iso.datetime({ offset: true }),
   ArrivalTimeActual: z.iso.datetime({ offset: true }).nullish(),
   ArrivalCountdown: z.number().nullish(),
 })
 
-// The stops a vehicle still has ahead on this trip. The way it takes is asked for apart from them.
-export const swuVehicleTrip = async (getJson: GetJson, vehicle: number): Promise<Omit<VehicleTrip, 'track' | 'guessed'>> => {
+// A stop as both of SWU's places name it: by its name, its platform ("de:08421:1072:0:11") and SWU's number of the stop.
+type StopRef = { name: string; platform: string | null; number: number | null }
+
+// The stops a vehicle still has ahead on this trip, as far as SWU lists them, and the last stop
+// of that list. The way the vehicle takes, and the stops SWU leaves out, are asked for apart from them.
+export type TripStops = Omit<VehicleTrip, 'track' | 'guessed' | 'later'> & { last: StopRef | undefined }
+
+export const swuVehicleTrip = async (getJson: GetJson, vehicle: number): Promise<TripStops> => {
   const passage = passageAnswer.parse(await getJson(`${BASE}/vehicle/trip/Passage?VehicleNumber=${vehicle}`)).VehiclePassage
   if (passage.State !== 'ok' || !passage.RouteName) throw new UnknownVehicle(`SWU has no trip for vehicle ${vehicle}`)
   const calls = valid(passage.PassageData, call)
+  const last = calls.at(-1)
   return {
+    last: last && { name: last.StopName, platform: last.StopPointCode ?? null, number: last.StopNumber ?? null },
     id: vehicle,
     line: passage.RouteName,
     mode: passage.VehicleCategory === TRAM ? 'tram' : 'bus',
-    destination: calls.at(-1)?.StopName ?? '',
+    destination: last?.StopName ?? '',
     stops: calls
       .filter((stop) => (stop.ArrivalCountdown ?? 0) >= 0)
       .map((stop) => ({ name: stop.StopName, code: stop.StopCode, planned: iso(stop.ArrivalTimeScheduled), expected: stop.ArrivalTimeActual ? iso(stop.ArrivalTimeActual) : null })),
@@ -221,6 +231,9 @@ export const swuVehicleTrip = async (getJson: GetJson, vehicle: number): Promise
 const MAP_WAY = 'https://echtzeit.swu.de/api/TDI/Pattern'
 
 type Way = Pick<VehicleTrip, 'track' | 'guessed'>
+// The way, and the trip's stops from the first to the last as SWU's map lists them with it, each
+// with the place of its platform. Without stops when the public API stood in.
+export type TripWay = Way & { stops: (StopRef & Spot)[] }
 
 // A point of a way, and whether the piece that ends at it is a guess: a straight line where SWU names no way.
 type Step = Spot & { guessed: boolean }
@@ -235,7 +248,9 @@ const steps = (way: Spot[]): Step[] => way.map((spot, index) => ({ ...spot, gues
 // A coordinate, as a number or written out. An empty one is none.
 const degrees = z.coerce.number().refine((value) => value !== 0)
 const wayPoint = z.object({ Lat: degrees, Lng: degrees }).transform((point): Spot => ({ lat: point.Lat, lon: point.Lng }))
-const stopOnWay = z.object({ PlatformLatitude: degrees, PlatformLongitude: degrees }).transform((stop): Spot => ({ lat: stop.PlatformLatitude, lon: stop.PlatformLongitude }))
+const stopOnWay = z
+  .object({ StopName: z.string().nullish(), StopNumber: z.number().int().nullish(), StopPointNumber: z.string().nullish(), PlatformLatitude: degrees, PlatformLongitude: degrees })
+  .transform((stop): Spot & StopRef => ({ lat: stop.PlatformLatitude, lon: stop.PlatformLongitude, name: stop.StopName ?? '', number: stop.StopNumber ?? null, platform: stop.StopPointNumber ?? null }))
 const listed = z.object({ Data: z.array(z.unknown()) }).nullish()
 // For a vehicle without a trip the answer has neither way nor stops, only a `State` that says so.
 const wayOnMap = z.object({ Pattern: z.object({ Lane: listed, StopPoints: listed }) })
@@ -259,10 +274,11 @@ const withEnds = (way: Step[], stops: Spot[]): Step[] => {
   return [...before, ...(before.length ? [guess(way[0]!), ...way.slice(1)] : way), ...after]
 }
 
-const mapWay = async (getJson: GetJson, vehicle: number): Promise<Step[]> => {
+const mapWay = async (getJson: GetJson, vehicle: number): Promise<{ way: Step[]; stops: TripWay['stops'] }> => {
   const { Lane, StopPoints } = wayOnMap.parse(await getJson(`${MAP_WAY}?VehicleNumber=${vehicle}&Pattern=CarriageWay`)).Pattern
   const way = valid(Lane?.Data, wayPoint)
-  return way.length > 1 ? withEnds(steps(way), valid(StopPoints?.Data, stopOnWay)) : []
+  const stops = valid(StopPoints?.Data, stopOnWay)
+  return { way: way.length > 1 ? withEnds(steps(way), stops) : [], stops }
 }
 
 const publicTrack = async (getJson: GetJson, vehicle: number): Promise<Step[]> =>
@@ -286,14 +302,36 @@ const drawn = (way: Step[]): Way => {
   return track.length > 1 ? { track, guessed } : NO_WAY
 }
 
-// The way a vehicle takes on its trip, from its first stop to its last, and which pieces of it
-// are guesses. Empty when SWU knows none. It fails only when SWU's map could not be asked and the
-// public API has no track either: whoever remembers the way of a moment ago is better off with that.
-export const swuVehicleWay = async (getJson: GetJson, vehicle: number): Promise<Way> => {
+// The way a vehicle takes on its trip, from its first stop to its last, which pieces of it are
+// guesses, and the stops along it. Empty when SWU knows none. It fails only when SWU's map could
+// not be asked and the public API has no track either: whoever remembers the way of a moment ago
+// is better off with that.
+export const swuVehicleWay = async (getJson: GetJson, vehicle: number): Promise<TripWay> => {
   const onMap = await mapWay(getJson, vehicle).catch((problem: unknown) => new Error(`SWU's map gave no way for vehicle ${vehicle}`, { cause: problem }))
-  if (!(onMap instanceof Error) && onMap.length > 1) return drawn(onMap)
+  const stops = onMap instanceof Error ? [] : onMap.stops
+  if (!(onMap instanceof Error) && onMap.way.length > 1) return { ...drawn(onMap.way), stops }
   const track = await publicTrack(getJson, vehicle).catch((): Step[] => [])
-  if (track.length > 1) return drawn(track)
+  if (track.length > 1) return { ...drawn(track), stops }
   if (onMap instanceof Error) throw onMap
-  return NO_WAY
+  return { ...NO_WAY, stops }
+}
+
+// On many lines SWU's list of a trip's stops ends one stop early since December 2026: the last
+// stop, which has no time anywhere at SWU, is missing. The map's way names every stop of the
+// trip. These are the ones after the last stop of the list, in the order the vehicle reaches them.
+// A stop is named once, also where the way goes on to another platform of it (where the bus waits).
+// A vehicle that has just turned round can come with the list of one trip and the way of the
+// other. The stop is then not on the way, or, in a turning loop that both trips use, it is the
+// way's first stop: more stops after it than SWU ever leaves out say so, and none is added.
+const LEFT_OUT_AT_MOST = 2
+const sameStop = (one: StopRef, other: StopRef) => (one.number !== null && one.number === other.number) || one.name === other.name
+
+export const stopsBeyond = (last: StopRef | undefined, stops: StopRef[]): VehicleTrip['later'] => {
+  if (!last) return []
+  const byPlatform = last.platform === null ? -1 : stops.findLastIndex((stop) => stop.platform === last.platform)
+  const at = byPlatform >= 0 || last.number === null ? byPlatform : stops.findLastIndex((stop) => stop.number === last.number)
+  if (at < 0) return []
+  const beyond: StopRef[] = []
+  for (const stop of stops.slice(at + 1)) if (stop.name && !sameStop(stop, beyond.at(-1) ?? last)) beyond.push(stop)
+  return beyond.length > LEFT_OUT_AT_MOST ? [] : beyond.map(({ name }) => ({ name }))
 }
