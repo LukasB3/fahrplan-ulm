@@ -15,7 +15,7 @@ export type LegalDoc = { title: string; sections: Section[]; updated: string }
 export const askSectionId = 'sentence'
 
 const address = 'Lukas Bossert\nMarienstraße 10\n89231 Neu-Ulm'
-const email = 'bossert.dev@gmail.com'
+const email = 'lbossert@proton.me'
 const mail: Inline = { text: email, href: `mailto:${email}` }
 const updated = 'Stand: Dezember 2026'
 
@@ -209,7 +209,7 @@ const privacy: LegalDoc = {
       id: 'email',
       heading: 'E-Mail',
       body: [
-        'Wenn Sie mir eine E-Mail schreiben, verarbeite ich Ihre Adresse und Ihre Nachricht, um zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO), und lösche sie, sobald sie nicht mehr benötigt werden. Mein Postfach liegt bei Gmail, einem Dienst von Google (Google Ireland Limited, Dublin, Irland); Google ist unter dem EU-US Data Privacy Framework zertifiziert.',
+        'Wenn Sie mir eine E-Mail schreiben, verarbeite ich Ihre Adresse und Ihre Nachricht, um zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO), und lösche sie, sobald sie nicht mehr benötigt werden. Mein Postfach liegt bei Proton Mail, einem Dienst der Proton AG (Genf, Schweiz); für die Schweiz hat die Europäische Kommission ein angemessenes Datenschutzniveau festgestellt.',
       ],
     },
     {
