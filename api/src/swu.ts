@@ -179,8 +179,9 @@ export const swuMapVehicles = async (getJson: GetJson, lineOf: (route: number) =
 
 // --- A vehicle's trip ----------------------------------------------------------------
 
+// For a vehicle between two trips SWU answers "no Passage found" and fills every field with an empty text.
 const passageAnswer = z.object({
-  VehiclePassage: z.object({ State: z.string(), VehicleCategory: z.number().int().nullish(), RouteName: z.string().nullish(), PassageData: z.array(z.unknown()).optional() }),
+  VehiclePassage: z.object({ State: z.string(), VehicleCategory: z.number().int().nullish().catch(undefined), RouteName: z.string().nullish(), PassageData: z.array(z.unknown()).optional() }),
 })
 
 const call = z.object({

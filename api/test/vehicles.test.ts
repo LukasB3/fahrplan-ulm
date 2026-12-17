@@ -73,6 +73,9 @@ describe("a vehicle's trip, as recorded", () => {
 
   it('reports a vehicle that is on no trip', async () => {
     await expect(swuVehicleTrip(() => Promise.resolve({ VehiclePassage: { State: 'no vehicle found' } }), 1)).rejects.toBeInstanceOf(UnknownVehicle)
+    // As SWU answered for bus 452 between two trips on 2026-12-17.
+    const between = { VehiclePassage: { ServiceCategory: 'Passage', Range: 'All', VehicleNumber: '', VehicleCategory: '', RouteNumber: '', RouteName: '', OrderedBy: '', State: 'no Passage found' } }
+    await expect(swuVehicleTrip(() => Promise.resolve(between), 452)).rejects.toBeInstanceOf(UnknownVehicle)
   })
 })
 
