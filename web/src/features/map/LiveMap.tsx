@@ -2,7 +2,7 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Departure, Vehicle, VehicleTrip } from '@api/types'
-import { AttributionControl, type GeoJSONSource, getVersion, Map as MapLibre, Marker, setWorkerUrl } from 'maplibre-gl'
+import { AttributionControl, type ExpressionSpecification, type FilterSpecification, type GeoJSONSource, getVersion, Map as MapLibre, Marker, setWorkerUrl } from 'maplibre-gl'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { type BoardLabels, DepartureBoard } from '@/features/departures/DepartureBoard'
@@ -51,6 +51,8 @@ type Live = {
   host: HTMLDivElement
   vehicles: Map<number, Moving>
   here?: Marker
+  // The way that is drawn, so that the same way coming in again costs no new drawing.
+  way?: string
   onStop: (code: string) => void
   onVehicle: (id: number) => void
 }
@@ -122,8 +124,18 @@ const createMap = (place: HTMLElement, stops: MapStop[]): Live => {
   map.on('load', () => {
     // Lettering in the face the map's own labels use.
     const font = map.getStyle().layers.flatMap((layer) => (layer.type === 'symbol' && Array.isArray(layer.layout?.['text-font']) ? [layer.layout['text-font'] as string[]] : []))[0]
+    // The way of the tapped vehicle, in its line's colour with an edge in the map's ground that
+    // lifts it off the roads. It lies under the map's lettering, so street names stay readable.
+    const lettering = map.getStyle().layers.find((layer) => layer.type === 'symbol')?.id
+    const round = { 'line-cap': 'round', 'line-join': 'round' } as const
+    const color: ExpressionSpecification = ['coalesce', ['get', 'color'], '#0068d9']
+    const width = (edge: number): ExpressionSpecification => ['interpolate', ['linear'], ['zoom'], 11, 3 + edge, 15, 5 + edge, 18, 8 + edge]
+    const known: FilterSpecification = ['!', ['get', 'guessed']]
     map.addSource('track', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-    map.addLayer({ id: 'track', type: 'line', source: 'track', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['coalesce', ['get', 'color'], '#0068d9'], 'line-width': 4, 'line-opacity': 0.75 } })
+    map.addLayer({ id: 'track-edge', type: 'line', source: 'track', filter: known, layout: round, paint: { 'line-color': dark ? '#000000' : '#ffffff', 'line-width': width(3), 'line-opacity': 0.9 } }, lettering)
+    map.addLayer({ id: 'track', type: 'line', source: 'track', filter: known, layout: round, paint: { 'line-color': color, 'line-width': width(0) } }, lettering)
+    // Where SWU names no way the line is dotted: the vehicle gets from one end to the other, but not in a straight line.
+    map.addLayer({ id: 'track-guessed', type: 'line', source: 'track', filter: ['get', 'guessed'], layout: round, paint: { 'line-color': color, 'line-width': width(0), 'line-dasharray': [0, 2.2] } }, lettering)
     map.addSource('stops', {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: stops.map((stop) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [stop.lon, stop.lat] }, properties: { code: stop.code, name: stop.name } })) },
@@ -168,11 +180,35 @@ const createMap = (place: HTMLElement, stops: MapStop[]): Live => {
   return created
 }
 
+// A vehicle's way as two sets of lines: the pieces SWU names a way for, and the straight ones that are guesses.
+const wayLines = ({ track, guessed }: VehicleTrip) => {
+  const guesses = new Set(guessed)
+  const lines: Record<'known' | 'guessed', Position[][]> = { known: [], guessed: [] }
+  let before: 'known' | 'guessed' | undefined
+  for (let index = 0; index + 1 < track.length; index++) {
+    const kind = guesses.has(index) ? 'guessed' : 'known'
+    const [from, to] = [track[index]!, track[index + 1]!].map(([lat, lon]): Position => [lon, lat]) as [Position, Position]
+    // A piece of the same kind as the one before goes on where that one ended.
+    if (kind === before) lines[kind].at(-1)!.push(to)
+    else lines[kind].push([from, to])
+    before = kind
+  }
+  return lines
+}
+
 const showTrack = (trip: VehicleTrip | undefined, color: string | undefined) => {
   const source = live?.map.getSource<GeoJSONSource>('track')
-  void source?.setData({
+  if (!live || !source) return
+  // The way of a trip comes in again with every look at its stops.
+  const way = trip ? JSON.stringify([trip.track, trip.guessed, color]) : ''
+  if (way === (live.way ?? '')) return
+  live.way = way
+  const lines = trip ? wayLines(trip) : undefined
+  void source.setData({
     type: 'FeatureCollection',
-    features: trip?.track.length ? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: trip.track.map(([lat, lon]) => [lon, lat]) }, properties: color ? { color } : {} }] : [],
+    features: (['known', 'guessed'] as const).flatMap((kind) =>
+      lines?.[kind].length ? [{ type: 'Feature' as const, geometry: { type: 'MultiLineString' as const, coordinates: lines[kind] }, properties: { guessed: kind === 'guessed', ...(color ? { color } : {}) } }] : [],
+    ),
   })
 }
 
@@ -366,7 +402,9 @@ export default function LiveMap({ stops, lineStyles, labels, boardLabels }: Prop
       moving.marker.getElement().style.zIndex = id === vehicleId ? '1' : ''
     }
     setTrip(undefined)
-    if (vehicleId === undefined) return showTrack(undefined, undefined)
+    // The way of the vehicle that was tapped before is not this one's.
+    showTrack(undefined, undefined)
+    if (vehicleId === undefined) return
     let shown = true
     const load = () =>
       getJson<VehicleTrip>(`/api/vehicles/${vehicleId}`)

@@ -1,6 +1,7 @@
 import { cached } from './cache.js'
+import { headingFrom, metresBetween, type Spot } from './geo.js'
 import type { StopDirectory } from './stops.js'
-import { type Sighting, swuMapVehicles, swuVehicles, swuVehicleTrip } from './swu.js'
+import { type Sighting, swuMapVehicles, swuVehicles, swuVehicleTrip, swuVehicleWay } from './swu.js'
 import type { Vehicles, VehicleTrip } from './types.js'
 import type { GetJson } from './upstream.js'
 
@@ -26,6 +27,9 @@ const QUIET_MS = 150_000
 const STALLED_MS = 60_000
 // ... and for this long a vehicle then stays where it was last reported.
 const KEEP_MS = 7 * 60_000
+// The way of a trip stays as it is while the trip lasts: SWU is asked for it once in this time,
+// not with every look at the stops. A vehicle that has turned round shows its old way that long at most.
+const WAY_FRESH_MS = 60_000
 const HOUR_MS = 3_600_000
 // A vehicle has to have come this far for the way it came to say where it is heading ...
 const MOVED_METRES = 20
@@ -39,16 +43,6 @@ type Deps = {
   // Gets a line an hour on what SWU's positions did.
   note?: (line: string) => void
 }
-
-type Spot = { lat: number; lon: number }
-const EARTH_METRES = 6_371_000
-const radians = (degrees: number) => (degrees * Math.PI) / 180
-// Flat is exact enough over the few hundred metres between two reports.
-const east = (from: Spot, to: Spot) => radians(to.lon - from.lon) * Math.cos(radians(from.lat)) * EARTH_METRES
-const north = (from: Spot, to: Spot) => radians(to.lat - from.lat) * EARTH_METRES
-const metresBetween = (from: Spot, to: Spot) => Math.hypot(east(from, to), north(from, to))
-// In degrees from north, clockwise.
-const headingFrom = (from: Spot, to: Spot) => Math.round((Math.atan2(east(from, to), north(from, to)) * 180) / Math.PI + 360) % 360
 
 // SWU's map feed, asked again and again. It names neither the time of a position nor a heading:
 // the time is when the feed last showed something new, and a vehicle is heading the way it came.
@@ -186,6 +180,7 @@ export const vehicleBoard = ({ getJson, stops, log = () => {}, note = () => {} }
 
   // SWU knows no trip for a vehicle at times: its last one is shown as long as the vehicle is.
   const trips = cached((vehicle) => swuVehicleTrip(getJson, Number(vehicle)), { freshMs: 10_000, staleMs: KEEP_MS, max: 300 })
+  const ways = cached((vehicle) => swuVehicleWay(getJson, Number(vehicle)), { freshMs: WAY_FRESH_MS, staleMs: KEEP_MS, max: 300 })
 
   return {
     // Always from memory. Only a map opened right after a start of the server waits, for SWU's first answer.
@@ -201,7 +196,17 @@ export const vehicleBoard = ({ getJson, stops, log = () => {}, note = () => {} }
         vehicles: sightings.map((one) => one.vehicle),
       }
     },
-    trip: async (vehicle: number): Promise<VehicleTrip> => (await trips(String(vehicle))).value,
+    trip: async (vehicle: number): Promise<VehicleTrip> => {
+      const [stops, way] = await Promise.all([
+        trips(String(vehicle)),
+        // The way is a nicety: the stops are shown without it too.
+        ways(String(vehicle)).then(
+          (answer) => answer.value,
+          () => ({ track: [], guessed: [] }),
+        ),
+      ])
+      return { ...stops.value, ...way }
+    },
   }
 }
 

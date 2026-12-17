@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { swuMapVehicles, swuVehicles, swuVehicleTrip } from '../src/swu.js'
+import { swuMapVehicles, swuVehicles, swuVehicleTrip, swuVehicleWay } from '../src/swu.js'
 import { UnknownVehicle, type GetJson } from '../src/upstream.js'
 import { vehicleBoard } from '../src/vehicles.js'
 
@@ -63,25 +63,109 @@ describe("vehicles on SWU's own map, as recorded", () => {
 })
 
 describe("a vehicle's trip, as recorded", () => {
-  const answering: GetJson = (url) => Promise.resolve(fixture(url.includes('Pattern') ? 'swu-pattern' : 'swu-passage'))
-
-  it('lists the stops still ahead and the way', async () => {
-    const trip = await swuVehicleTrip(answering, 47)
+  it('lists the stops still ahead', async () => {
+    const trip = await swuVehicleTrip(() => Promise.resolve(fixture('swu-passage')), 47)
     expect(trip).toMatchObject({ id: 47, line: '1', mode: 'tram', destination: 'Söflingen' })
     // The first two stops in the recording are behind the tram.
     expect(trip.stops.map((stop) => stop.name)).toEqual(['Königstraße', 'Sonnenstraße', 'Söflingen'])
     expect(trip.stops[0]!.planned).toMatch(/^2026-11-15T\d\d:\d\d:00\.000Z$/)
-    expect(trip.track).toHaveLength(5)
-  })
-
-  it('shows the stops when the way cannot be had', async () => {
-    const withoutWay: GetJson = (url) => (url.includes('Pattern') ? Promise.reject(new Error('down')) : Promise.resolve(fixture('swu-passage')))
-    expect((await swuVehicleTrip(withoutWay, 47)).track).toEqual([])
   })
 
   it('reports a vehicle that is on no trip', async () => {
-    const parked: GetJson = () => Promise.resolve({ VehiclePassage: { State: 'no vehicle found' }, VehiclePattern: {} })
-    await expect(swuVehicleTrip(parked, 1)).rejects.toBeInstanceOf(UnknownVehicle)
+    await expect(swuVehicleTrip(() => Promise.resolve({ VehiclePassage: { State: 'no vehicle found' } }), 1)).rejects.toBeInstanceOf(UnknownVehicle)
+    // As SWU answered for bus 452 between two trips on 2026-12-17.
+    const between = { VehiclePassage: { ServiceCategory: 'Passage', Range: 'All', VehicleNumber: '', VehicleCategory: '', RouteNumber: '', RouteName: '', OrderedBy: '', State: 'no Passage found' } }
+    await expect(swuVehicleTrip(() => Promise.resolve(between), 452)).rejects.toBeInstanceOf(UnknownVehicle)
+  })
+})
+
+describe('the way a vehicle takes, as recorded', () => {
+  const onMap = (url: string) => url.includes('echtzeit.swu.de')
+  // What the two places answer for a vehicle they know no way for.
+  const noWayOnMap = { Pattern: { State: 'No CarriageWay found!', Type: 'Vehicle', Pattern: 'CarriageWay', VehicleNumber: 45 } }
+  const noTrack = { VehiclePattern: { ContentScope: 'Track', VehicleNumber: '45', State: 'no Passage found' } }
+  // The public API's answer is asked for only when it is needed.
+  const swu = (map: () => Promise<unknown>, track: () => Promise<unknown> = () => Promise.resolve(noTrack)) => {
+    const asked = { map: 0, track: 0 }
+    const getJson: GetJson = (url) => {
+      asked[onMap(url) ? 'map' : 'track']++
+      return onMap(url) ? map() : track()
+    }
+    return { getJson, asked }
+  }
+
+  it("is the one SWU's map draws, to the metre", async () => {
+    const { getJson, asked } = swu(() => Promise.resolve(fixture('swu-map-way')))
+    const { track } = await swuVehicleWay(getJson, 45)
+    // Recorded on tram 45 of line 1 to Böfingen: the way from Sonnenstraße ...
+    expect(track).toContainEqual([48.3946, 9.95777])
+    // ... to Mecklenburgweg.
+    expect(track).toContainEqual([48.43444, 10.02387])
+    expect(asked).toEqual({ map: 1, track: 0 })
+  })
+
+  it('goes on to the first and the last stop, which SWU leaves out of it', async () => {
+    const { track } = await swuVehicleWay(swu(() => Promise.resolve(fixture('swu-map-way'))).getJson, 45)
+    // Eleven points in the recording, one of them twice in a row, and Söflingen before and Ostpreußenweg after them.
+    expect(track).toHaveLength(12)
+    expect(track[0]).toEqual([48.39485, 9.95501])
+    expect(track.at(-1)).toEqual([48.43435, 10.03042])
+  })
+
+  it('says which of its pieces are guesses', async () => {
+    const { guessed } = await swuVehicleWay(swu(() => Promise.resolve(fixture('swu-map-way'))).getJson, 45)
+    // From Söflingen to the way, over the six kilometres in the middle that the recording leaves
+    // out as SWU leaves out a piece it has no way for, and from the way to Ostpreußenweg.
+    expect(guessed).toEqual([0, 5, 10])
+  })
+
+  it('stays as it is where no stop is on it', async () => {
+    const recorded = fixture('swu-map-way') as { Pattern: { Lane: unknown; StopPoints: { Data: { PlatformLatitude: number }[] } } }
+    // The stops of another trip, a long way to the north.
+    for (const stop of recorded.Pattern.StopPoints.Data) stop.PlatformLatitude += 0.1
+    expect(await swuVehicleWay(swu(() => Promise.resolve(recorded)).getJson, 45)).toMatchObject({ track: { length: 10 }, guessed: [4] })
+  })
+
+  it("is the public API's track where the map has none", async () => {
+    const { getJson, asked } = swu(
+      () => Promise.resolve(noWayOnMap),
+      () => Promise.resolve(fixture('swu-pattern')),
+    )
+    const { track } = await swuVehicleWay(getJson, 47)
+    expect(track).toHaveLength(5)
+    expect(track[0]).toEqual([48.43434, 10.03041])
+    expect(asked).toEqual({ map: 1, track: 1 })
+  })
+
+  it("is the public API's track when the map cannot be asked", async () => {
+    const { getJson } = swu(
+      () => Promise.reject(new Error('echtzeit.swu.de answered 404')),
+      () => Promise.resolve(fixture('swu-pattern')),
+    )
+    expect((await swuVehicleWay(getJson, 47)).track).toHaveLength(5)
+  })
+
+  it('is empty where SWU knows none', async () => {
+    expect(await swuVehicleWay(swu(() => Promise.resolve(noWayOnMap)).getJson, 45)).toEqual({ track: [], guessed: [] })
+    // The public API in the days before its track went missing altogether.
+    const empty = { VehiclePattern: { State: 'ok', PatternData: { StopPoints: [], TrackPoints: [] } } }
+    expect(
+      await swuVehicleWay(
+        swu(
+          () => Promise.resolve(noWayOnMap),
+          () => Promise.resolve(empty),
+        ).getJson,
+        45,
+      ),
+    ).toEqual({ track: [], guessed: [] })
+  })
+
+  it('cannot be had when the map cannot be asked and the public API has no track', async () => {
+    const gone = () => Promise.reject(new Error('echtzeit.swu.de answered 404'))
+    await expect(swuVehicleWay(swu(gone).getJson, 45)).rejects.toThrow("SWU's map gave no way for vehicle 45")
+    await expect(swuVehicleWay(swu(gone, () => Promise.reject(new Error('down'))).getJson, 45)).rejects.toThrow("SWU's map gave no way")
+    // An answer of another shape than the one known is as good as none.
+    await expect(swuVehicleWay(swu(() => Promise.resolve({ Pattern: [] })).getJson, 45)).rejects.toThrow("SWU's map gave no way")
   })
 })
 
@@ -237,6 +321,82 @@ describe("the vehicle board, from SWU's own map", () => {
     await vi.advanceTimersByTimeAsync(29 * 60_000)
     // The feed's minute that began while it was down was seen a quarter of a minute late.
     expect(notes).toEqual(["SWU's vehicles in the last hour: asked 241 times, 0 without an answer, 4 without the map's feed, slowest answer 0 s, up to 2 vehicles, longest without a new position 75 s"])
+  })
+})
+
+describe("the vehicle board, asked for a vehicle's trip", () => {
+  // SWU as it answers for one tram: its stops from the public API, its way from the map.
+  const swu = (way: () => Promise<unknown> = () => Promise.resolve(fixture('swu-map-way'))) => {
+    const asked = { stops: 0, way: 0, track: 0 }
+    const getJson: GetJson = (url) => {
+      if (url.includes('echtzjs.php')) return Promise.resolve([])
+      if (url.includes('/Passage')) {
+        asked.stops++
+        return Promise.resolve(url.endsWith('=47') ? fixture('swu-passage') : { VehiclePassage: { State: 'no vehicle found' } })
+      }
+      if (isFeed(url)) {
+        asked.way++
+        return way()
+      }
+      asked.track++
+      return Promise.resolve({ VehiclePattern: { State: 'no Passage found' } })
+    }
+    return { getJson, asked }
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(START)
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('gives the stops ahead together with the way', async () => {
+    const { getJson } = swu()
+    const trip = await vehicleBoard({ getJson, stops: { lineOf } }).trip(47)
+    expect(trip).toMatchObject({ id: 47, line: '1', destination: 'Söflingen' })
+    expect(trip.stops).toHaveLength(3)
+    expect(trip.track).toHaveLength(12)
+    expect(trip.guessed).toEqual([0, 5, 10])
+  })
+
+  it('asks for the way once a minute, however often the stops are looked at', async () => {
+    const { getJson, asked } = swu()
+    const board = vehicleBoard({ getJson, stops: { lineOf } })
+    // A sheet that stays open asks every quarter of a minute.
+    for (let look = 0; look < 4; look++) {
+      await board.trip(47)
+      await vi.advanceTimersByTimeAsync(15_000)
+    }
+    expect(asked).toEqual({ stops: 4, way: 1, track: 0 })
+    await board.trip(47)
+    expect(asked).toEqual({ stops: 5, way: 2, track: 0 })
+  })
+
+  it('shows the stops without the way when there is none to be had', async () => {
+    const { getJson, asked } = swu(() => Promise.reject(new Error('echtzeit.swu.de answered 404')))
+    const trip = await vehicleBoard({ getJson, stops: { lineOf } }).trip(47)
+    expect(trip.stops).toHaveLength(3)
+    expect(trip).toMatchObject({ track: [], guessed: [] })
+    // The public API was asked in the map's place.
+    expect(asked).toEqual({ stops: 1, way: 1, track: 1 })
+  })
+
+  it('keeps the way it had when SWU stops answering', async () => {
+    let down = false
+    const { getJson } = swu(() => (down ? Promise.reject(new Error('echtzeit.swu.de answered 404')) : Promise.resolve(fixture('swu-map-way'))))
+    const board = vehicleBoard({ getJson, stops: { lineOf } })
+    expect((await board.trip(47)).track).toHaveLength(12)
+    down = true
+    await vi.advanceTimersByTimeAsync(90_000)
+    expect((await board.trip(47)).track).toHaveLength(12)
+    // After seven minutes it could be the way of another trip.
+    await vi.advanceTimersByTimeAsync(7 * 60_000)
+    expect((await board.trip(47)).track).toEqual([])
+  })
+
+  it('reports a vehicle that is on no trip', async () => {
+    const { getJson } = swu()
+    await expect(vehicleBoard({ getJson, stops: { lineOf } }).trip(1)).rejects.toBeInstanceOf(UnknownVehicle)
   })
 })
 
